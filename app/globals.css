@@ -36,35 +36,35 @@
   --radius-3xl: calc(var(--radius) * 2.2);
 }
 
-/* Night-friendly palette: charcoal slate + muted gray for fixed blocks + lamp amber for auto tasks */
+/* Warm cozy light palette (PRD v0.3): cream-beige + muted taupe for fixed blocks + warm amber for auto tasks */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   --radius: 0.875rem;
 
-  --background: #11161c;
-  --foreground: #e4e8ec;
-  --card: #19212a;
-  --card-foreground: #e4e8ec;
-  --popover: #1c252f;
-  --popover-foreground: #e4e8ec;
+  --background: #faf6ef;
+  --foreground: #2c241d;
+  --card: #fffdf8;
+  --card-foreground: #2c241d;
+  --popover: #fffdf8;
+  --popover-foreground: #2c241d;
 
-  --primary: #f2b45c;
-  --primary-foreground: #1d1407;
+  --primary: #d9822b;
+  --primary-foreground: #fffdf8;
 
-  --secondary: #232d38;
-  --secondary-foreground: #e4e8ec;
-  --muted: #232d38;
-  --muted-foreground: #8d98a5;
-  --accent: #232d38;
-  --accent-foreground: #e4e8ec;
+  --secondary: #f2ebe0;
+  --secondary-foreground: #2c241d;
+  --muted: #ebe3d5;
+  --muted-foreground: #756859;
+  --accent: #f2ebe0;
+  --accent-foreground: #2c241d;
 
-  --fixed: #2a333e;
-  --fixed-foreground: #b4bdc7;
+  --fixed: #eae2d5;
+  --fixed-foreground: #584e43;
 
-  --destructive: #e87a6c;
-  --border: rgb(228 232 236 / 0.08);
-  --input: rgb(228 232 236 / 0.12);
-  --ring: #f2b45c;
+  --destructive: #c94c3d;
+  --border: rgb(44 36 29 / 0.1);
+  --input: rgb(44 36 29 / 0.14);
+  --ring: #d9822b;
 }
 
 @layer base {
@@ -75,6 +75,6 @@
     @apply bg-background text-foreground font-sans;
   }
   select {
-    color-scheme: dark;
+    color-scheme: light;
   }
 }

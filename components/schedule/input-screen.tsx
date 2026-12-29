@@ -1,21 +1,31 @@
 'use client'
 
 import { useState, type KeyboardEvent } from 'react'
-import { Check, ChevronDown, Plus, Wand2, X } from 'lucide-react'
+import { Check, ChevronDown, Moon, Plus, Trash2, Wand2, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
-  SAMPLE_FIXED,
-  SAMPLE_TASKS,
+  DAY_END_PRESETS,
+  DEADLINE_OPTIONS,
+  INPUT_END,
+  INPUT_START,
+  PRIORITY_OPTIONS,
+  SAMPLE_FIXED_V3,
+  SAMPLE_TASKS_V3,
   dateInputValue,
+  deadlineToLabel,
+  formatDayEndLabel,
   formatDueDate,
   formatDuration,
+  formatTimeRange,
+  hasFixedOverlap,
+  priorityToLabel,
   timeOptions,
-  toTime,
+  toTimeLabel,
   uid,
-  type Deadline,
-  type FixedEvent,
-  type Importance,
-  type Task,
+  type FixedEventV3,
+  type Priority,
+  type TaskDeadline,
+  type TaskV3,
 } from '@/lib/schedule'
 import { ScreenFooter, ScreenHeader } from './screen-layout'
 import { ShihTzuMascot } from './shih-tzu-mascot'
@@ -23,27 +33,52 @@ import { ShihTzuMascot } from './shih-tzu-mascot'
 const FIELD =
   'h-11 rounded-xl bg-secondary px-3 text-sm text-foreground placeholder:text-muted-foreground ring-1 ring-input outline-none transition focus:ring-2 focus:ring-ring'
 
-const TIMES = timeOptions(6 * 60, 24 * 60, 30)
+const TIMES = timeOptions(INPUT_START, INPUT_END, 30)
+const QUICK_DURATIONS = [30, 60, 90] as const
 
 function blockImeEnter(e: KeyboardEvent<HTMLInputElement>) {
   if (e.key === 'Enter' && (e.nativeEvent.isComposing || e.keyCode === 229)) e.preventDefault()
 }
 
 interface Props {
-  fixed: FixedEvent[]
-  tasks: Task[]
+  fixedEvents: FixedEventV3[]
+  tasks: TaskV3[]
+  dayEndMin: number
   savedPulse: number
-  onChangeFixed: (fixed: FixedEvent[]) => void
-  onChangeTasks: (tasks: Task[]) => void
+  onChangeFixed: (fixed: FixedEventV3[]) => void
+  onChangeTasks: (tasks: TaskV3[]) => void
+  onChangeDayEndMin: (dayEndMin: number) => void
+  onClearAll: () => void
   onGenerate: () => void
   onToast: (message: string) => void
 }
 
-export function InputScreen({ fixed, tasks, savedPulse, onChangeFixed, onChangeTasks, onGenerate, onToast }: Props) {
+export function InputScreen({
+  fixedEvents,
+  tasks,
+  dayEndMin,
+  savedPulse,
+  onChangeFixed,
+  onChangeTasks,
+  onChangeDayEndMin,
+  onClearAll,
+  onGenerate,
+  onToast,
+}: Props) {
+  const [confirmClear, setConfirmClear] = useState(false)
+  const hasAnyItem = fixedEvents.length > 0 || tasks.length > 0
+
   const fillSample = () => {
-    onChangeFixed(SAMPLE_FIXED.map((f) => ({ ...f, id: uid() })))
-    onChangeTasks(SAMPLE_TASKS.map((t) => ({ ...t, id: uid() })))
+    onChangeFixed(SAMPLE_FIXED_V3.map((f) => ({ ...f, id: uid() })))
+    onChangeTasks(SAMPLE_TASKS_V3.map((t) => ({ ...t, id: uid() })))
+    setConfirmClear(false)
     onToast('예시 일정을 채웠어요.')
+  }
+
+  const handleConfirmClear = () => {
+    onClearAll()
+    setConfirmClear(false)
+    onToast('모든 일정을 지웠어요.')
   }
 
   return (
@@ -51,26 +86,62 @@ export function InputScreen({ fixed, tasks, savedPulse, onChangeFixed, onChangeT
       <ScreenHeader
         title="스케줄 내비"
         actions={
-          <span
-            key={savedPulse}
-            className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground animate-in fade-in duration-500"
-          >
-            <Check className="size-3 text-primary" aria-hidden="true" />
-            자동 저장됨
-          </span>
+          <div className="flex items-center gap-1.5">
+            {hasAnyItem &&
+              (confirmClear ? (
+                <div
+                  role="group"
+                  aria-label="전체 지우기 확인"
+                  className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-1 text-xs ring-1 ring-destructive/25"
+                >
+                  <span className="pl-1 font-medium text-destructive">정말 지울까요?</span>
+                  <button
+                    type="button"
+                    onClick={handleConfirmClear}
+                    className="rounded-full bg-destructive px-2 py-0.5 text-[11px] font-semibold text-white transition hover:brightness-95"
+                  >
+                    확인
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClear(false)}
+                    className="rounded-full px-1.5 py-0.5 text-[11px] text-muted-foreground transition hover:text-foreground"
+                  >
+                    취소
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmClear(true)}
+                  className="inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-xs text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+                >
+                  <Trash2 className="size-3.5" aria-hidden="true" />
+                  전체 지우기
+                </button>
+              ))}
+            <span
+              key={savedPulse}
+              className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground animate-in fade-in duration-500"
+            >
+              <Check className="size-3 text-primary" aria-hidden="true" />
+              저장됨
+            </span>
+          </div>
         }
       />
 
-      <div className="flex flex-1 flex-col gap-5 px-5 pb-6 lg:gap-6 lg:px-8">
+      <div className="flex flex-1 flex-col gap-4 px-5 pb-6 lg:gap-5 lg:px-8">
+        {/* Hero kept compact (88~104px mascot) so 360x640 shows mascot + copy + fixed input */}
         <section
           aria-label="시츄 환영 배너"
-          className="flex items-center gap-4 rounded-2xl bg-card p-4 ring-1 ring-border sm:p-5 lg:gap-6 lg:rounded-3xl lg:p-6"
+          className="flex items-center gap-3.5 rounded-2xl bg-card p-3.5 ring-1 ring-border shadow-xs sm:gap-4 sm:p-4 lg:gap-5 lg:rounded-3xl lg:p-5"
         >
-          <div className="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-background/70 ring-1 ring-primary/25 shadow-[0_0_32px_-12px] shadow-primary/40 sm:size-24 lg:size-28">
-            <ShihTzuMascot className="size-full p-0.5" label="일정 정리를 도와주는 귀여운 시츄" />
+          <div className="flex size-[88px] shrink-0 items-center justify-center rounded-2xl bg-secondary/70 ring-1 ring-primary/20 sm:size-24 lg:size-[104px]">
+            <ShihTzuMascot mood="sleepy" className="size-full p-0.5" label="졸린 눈으로 노트를 안은 귀여운 시츄" />
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-0.5">
               <p className="text-[15px] font-semibold tracking-tight text-foreground sm:text-base lg:text-lg">
                 내일 시간표와 할 일을 간단히 적어주세요.
               </p>
@@ -81,7 +152,7 @@ export function InputScreen({ fixed, tasks, savedPulse, onChangeFixed, onChangeT
             <button
               type="button"
               onClick={fillSample}
-              className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-primary ring-1 ring-primary/40 transition hover:bg-primary/10 lg:px-4 lg:py-2.5 lg:text-sm"
+              className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary ring-1 ring-primary/35 transition hover:bg-primary/15 lg:px-4 lg:py-2 lg:text-sm"
             >
               <Wand2 className="size-3.5 lg:size-4" aria-hidden="true" />
               예시 채우기
@@ -89,28 +160,31 @@ export function InputScreen({ fixed, tasks, savedPulse, onChangeFixed, onChangeT
           </div>
         </section>
 
-        <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
-          <FixedSection fixed={fixed} onChange={onChangeFixed} onToast={onToast} />
+        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+          <FixedSection fixedEvents={fixedEvents} onChange={onChangeFixed} onToast={onToast} />
           <TaskSection tasks={tasks} onChange={onChangeTasks} onToast={onToast} />
         </div>
+
+        <NightEndPresetSection dayEndMin={dayEndMin} onChange={onChangeDayEndMin} />
       </div>
 
       <ScreenFooter>
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:rounded-2xl lg:bg-card lg:p-4 lg:ring-1 lg:ring-border">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:rounded-2xl lg:bg-card lg:p-4 lg:ring-1 lg:ring-border lg:shadow-xs">
           <p className="hidden text-sm text-muted-foreground lg:block">
-            {fixed.length > 0 || tasks.length > 0 ? (
+            {hasAnyItem ? (
               <>
-                고정 일정 <span className="font-mono font-medium text-foreground">{fixed.length}</span>개 · 할 일{' '}
-                <span className="font-mono font-medium text-foreground">{tasks.length}</span>개 준비됐어요.
+                고정 일정 <span className="font-mono font-medium text-foreground">{fixedEvents.length}</span>개 · 할 일{' '}
+                <span className="font-mono font-medium text-foreground">{tasks.length}</span>개 · 마감{' '}
+                <span className="font-mono font-medium text-foreground">{formatDayEndLabel(dayEndMin)}</span>
               </>
             ) : (
-              '고정 시간표나 할 일을 추가하거나 "예시 채우기"로 바로 체험해 보세요.'
+              '고정 시간표나 할 일을 추가하거나 [예시 채우기]로 바로 확인해보세요.'
             )}
           </p>
           <button
             type="button"
             onClick={onGenerate}
-            className="h-14 w-full rounded-2xl bg-primary text-base font-semibold text-primary-foreground transition hover:brightness-105 active:scale-[0.99] lg:h-12 lg:w-auto lg:min-w-48 lg:px-8"
+            className="h-14 w-full rounded-2xl bg-primary text-base font-semibold text-primary-foreground shadow-sm transition hover:brightness-95 active:scale-[0.99] lg:h-12 lg:w-auto lg:min-w-48 lg:px-8"
           >
             일정 짜기
           </button>
@@ -129,32 +203,93 @@ function SectionTitle({ title, count }: { title: string; count: number }) {
   )
 }
 
+function NightEndPresetSection({
+  dayEndMin,
+  onChange,
+}: {
+  dayEndMin: number
+  onChange: (value: number) => void
+}) {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <section aria-label="오늘 밤 마감 시간" className="rounded-2xl bg-card px-4 py-3 ring-1 ring-border shadow-xs">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls="night-end-options"
+        className="flex w-full items-center justify-between gap-2 text-left"
+      >
+        <span className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
+          <Moon className="size-4 text-primary" aria-hidden="true" />
+          오늘 밤 마감 시간
+        </span>
+        <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-foreground ring-1 ring-border">
+          마감: {formatDayEndLabel(dayEndMin)}
+          <ChevronDown className={cn('size-3.5 text-muted-foreground transition-transform', open && 'rotate-180')} aria-hidden="true" />
+        </span>
+      </button>
+
+      {open && (
+        <div id="night-end-options" className="mt-3 flex flex-col gap-2.5 animate-in fade-in slide-in-from-top-1 duration-200">
+          <div className="grid grid-cols-3 gap-2" role="group" aria-label="야간 마감 프리셋">
+            {DAY_END_PRESETS.map((preset) => {
+              const active = dayEndMin === preset.minutes
+              return (
+                <button
+                  key={preset.key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onChange(preset.minutes)}
+                  className={cn(
+                    'flex h-11 flex-col items-center justify-center rounded-xl text-xs ring-1 transition',
+                    active
+                      ? 'bg-primary font-semibold text-primary-foreground ring-primary'
+                      : 'bg-secondary text-muted-foreground ring-input hover:text-foreground',
+                  )}
+                >
+                  <span>{preset.label}</span>
+                  <span className="font-mono text-[11px] opacity-85">{preset.timeLabel}</span>
+                </button>
+              )
+            })}
+          </div>
+          <p className="text-xs text-muted-foreground">자동 배치는 09:00부터 시작해요.</p>
+        </div>
+      )}
+    </section>
+  )
+}
+
 function FixedSection({
-  fixed,
+  fixedEvents,
   onChange,
   onToast,
 }: {
-  fixed: FixedEvent[]
-  onChange: (fixed: FixedEvent[]) => void
+  fixedEvents: FixedEventV3[]
+  onChange: (fixed: FixedEventV3[]) => void
   onToast: (message: string) => void
 }) {
-  const [start, setStart] = useState(9 * 60)
-  const [end, setEnd] = useState(10 * 60)
+  const [startMin, setStartMin] = useState(9 * 60)
+  const [endMin, setEndMin] = useState(10 * 60)
   const [title, setTitle] = useState('')
 
   const add = () => {
-    if (!title.trim()) return onToast('일정명을 적어주세요.')
-    if (end <= start) return onToast('종료 시간을 시작 시간보다 늦게 골라주세요.')
-    onChange([...fixed, { id: uid(), start, end, title: title.trim() }].sort((a, b) => a.start - b.start))
+    const trimmed = title.trim()
+    if (!trimmed) return onToast('일정명을 적어주세요.')
+    if (endMin <= startMin) return onToast('종료 시간을 시작 시간보다 늦게 골라주세요.')
+    if (hasFixedOverlap(fixedEvents, { startMin, endMin })) return onToast('기존 고정 일정과 시간이 겹쳐요.')
+    onChange([...fixedEvents, { id: uid(), startMin, endMin, title: trimmed }].sort((a, b) => a.startMin - b.startMin))
     setTitle('')
-    setStart(end)
-    setEnd(Math.min(end + 60, 24 * 60))
+    setStartMin(endMin)
+    setEndMin(Math.min(endMin + 60, INPUT_END))
   }
 
   return (
-    <section aria-labelledby="fixed-title" className="flex flex-col gap-3 rounded-2xl bg-card p-4 ring-1 ring-border">
+    <section aria-labelledby="fixed-title" className="flex flex-col gap-3 rounded-2xl bg-card p-4 ring-1 ring-border shadow-xs">
       <div id="fixed-title">
-        <SectionTitle title="고정 시간표" count={fixed.length} />
+        <SectionTitle title="고정 시간표" count={fixedEvents.length} />
       </div>
       <form
         className="flex flex-col gap-2"
@@ -165,16 +300,16 @@ function FixedSection({
       >
         <div className="flex items-center gap-2">
           <label className="sr-only" htmlFor="fixed-start">시작 시간</label>
-          <select id="fixed-start" value={start} onChange={(e) => setStart(Number(e.target.value))} className={cn(FIELD, 'flex-1 font-mono')}>
+          <select id="fixed-start" value={startMin} onChange={(e) => setStartMin(Number(e.target.value))} className={cn(FIELD, 'flex-1 font-mono')}>
             {TIMES.slice(0, -1).map((t) => (
-              <option key={t} value={t}>{toTime(t)}</option>
+              <option key={t} value={t}>{toTimeLabel(t)}</option>
             ))}
           </select>
           <span className="text-muted-foreground" aria-hidden="true">~</span>
           <label className="sr-only" htmlFor="fixed-end">종료 시간</label>
-          <select id="fixed-end" value={end} onChange={(e) => setEnd(Number(e.target.value))} className={cn(FIELD, 'flex-1 font-mono')}>
+          <select id="fixed-end" value={endMin} onChange={(e) => setEndMin(Number(e.target.value))} className={cn(FIELD, 'flex-1 font-mono')}>
             {TIMES.slice(1).map((t) => (
-              <option key={t} value={t}>{toTime(t)}</option>
+              <option key={t} value={t}>{toTimeLabel(t)}</option>
             ))}
           </select>
         </div>
@@ -193,13 +328,13 @@ function FixedSection({
         </div>
       </form>
 
-      {fixed.length > 0 && (
+      {fixedEvents.length > 0 && (
         <ul className="flex flex-col gap-1.5">
-          {fixed.map((f) => (
+          {fixedEvents.map((f) => (
             <li key={f.id} className="flex items-center gap-3 rounded-xl bg-fixed px-3 py-2.5 text-fixed-foreground">
-              <span className="font-mono text-xs">{toTime(f.start)}–{toTime(f.end)}</span>
-              <span className="min-w-0 flex-1 truncate text-sm">{f.title}</span>
-              <RemoveButton label={`${f.title} 삭제`} onClick={() => onChange(fixed.filter((x) => x.id !== f.id))} />
+              <span className="shrink-0 font-mono text-xs">{formatTimeRange(f.startMin, f.endMin, '–')}</span>
+              <span className="min-w-0 flex-1 truncate text-sm font-medium">{f.title}</span>
+              <RemoveButton label={`${f.title} 삭제`} onClick={() => onChange(fixedEvents.filter((x) => x.id !== f.id))} />
             </li>
           ))}
         </ul>
@@ -207,9 +342,6 @@ function FixedSection({
     </section>
   )
 }
-
-const IMPORTANCE: Importance[] = ['상', '중', '하']
-const DEADLINES: Deadline[] = ['오늘', '내일', '여유']
 
 function minDueDate() {
   const date = new Date()
@@ -222,26 +354,26 @@ function TaskSection({
   onChange,
   onToast,
 }: {
-  tasks: Task[]
-  onChange: (tasks: Task[]) => void
+  tasks: TaskV3[]
+  onChange: (tasks: TaskV3[]) => void
   onToast: (message: string) => void
 }) {
   const [title, setTitle] = useState('')
   const [duration, setDuration] = useState('')
   const [showOptions, setShowOptions] = useState(false)
-  const [importance, setImportance] = useState<Importance>()
-  const [deadline, setDeadline] = useState<Deadline>()
+  const [priority, setPriority] = useState<Priority>()
+  const [deadline, setDeadline] = useState<TaskDeadline>()
   const [dueDate, setDueDate] = useState('')
 
-  const changeDeadline = (value: Deadline | undefined) => {
+  const changeDeadline = (value: TaskDeadline | undefined) => {
     setDeadline(value)
-    if (value !== '여유') setDueDate('')
+    if (value !== 'relaxed') setDueDate('')
   }
 
   const add = () => {
     const minutes = Number(duration)
     if (!title.trim()) return onToast('할 일 제목을 적어주세요.')
-    if (!Number.isInteger(minutes) || minutes < 5 || minutes > 600) return onToast('소요시간은 5~600분으로 적어주세요.')
+    if (!Number.isInteger(minutes) || minutes < 5 || minutes > 360) return onToast('소요시간은 5~360분으로 적어주세요.')
     if (dueDate && dueDate < minDueDate()) return onToast('여유 마감일은 모레 이후로 골라주세요.')
     onChange([
       ...tasks,
@@ -249,20 +381,20 @@ function TaskSection({
         id: uid(),
         title: title.trim(),
         duration: minutes,
-        importance,
-        deadline,
-        dueDate: deadline === '여유' && dueDate ? dueDate : undefined,
+        priority: priority ?? null,
+        deadline: deadline ?? null,
+        dueDate: deadline === 'relaxed' && dueDate ? dueDate : undefined,
       },
     ])
     setTitle('')
     setDuration('')
-    setImportance(undefined)
+    setPriority(undefined)
     setDeadline(undefined)
     setDueDate('')
   }
 
   return (
-    <section aria-labelledby="task-title" className="flex flex-col gap-3 rounded-2xl bg-card p-4 ring-1 ring-border">
+    <section aria-labelledby="task-title" className="flex flex-col gap-3 rounded-2xl bg-card p-4 ring-1 ring-border shadow-xs">
       <div id="task-title">
         <SectionTitle title="할 일 목록" count={tasks.length} />
       </div>
@@ -281,7 +413,7 @@ function TaskSection({
             onChange={(e) => setTitle(e.target.value)}
             onKeyDown={blockImeEnter}
             placeholder="할 일 (예: 과제 PPT)"
-            maxLength={30}
+            maxLength={40}
             className={cn(FIELD, 'min-w-0 flex-1')}
           />
           <div className="relative w-20">
@@ -291,7 +423,7 @@ function TaskSection({
               type="number"
               inputMode="numeric"
               min={5}
-              max={600}
+              max={360}
               step={5}
               value={duration}
               onChange={(e) => setDuration(e.target.value)}
@@ -303,22 +435,46 @@ function TaskSection({
           <AddButton />
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowOptions((v) => !v)}
-          aria-expanded={showOptions}
-          aria-controls="task-options"
-          className="inline-flex w-fit items-center gap-1 py-1 text-xs text-muted-foreground transition hover:text-foreground"
-        >
-          선택 옵션
-          <ChevronDown className={cn('size-3.5 transition-transform', showOptions && 'rotate-180')} aria-hidden="true" />
-        </button>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5" role="group" aria-label="빠른 소요시간 선택">
+            {QUICK_DURATIONS.map((m) => {
+              const active = duration === String(m)
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setDuration(String(m))}
+                  className={cn(
+                    'h-8 rounded-full px-3 text-xs font-medium ring-1 transition',
+                    active
+                      ? 'bg-primary/15 text-primary ring-primary/40'
+                      : 'bg-secondary/60 text-muted-foreground ring-input hover:text-foreground',
+                  )}
+                >
+                  {m}분
+                </button>
+              )
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowOptions((v) => !v)}
+            aria-expanded={showOptions}
+            aria-controls="task-options"
+            className="inline-flex w-fit items-center gap-1 py-1 text-xs text-muted-foreground transition hover:text-foreground"
+          >
+            선택 옵션
+            <ChevronDown className={cn('size-3.5 transition-transform', showOptions && 'rotate-180')} aria-hidden="true" />
+          </button>
+        </div>
 
         {showOptions && (
-          <div id="task-options" className="flex flex-col gap-2.5 animate-in fade-in slide-in-from-top-1 duration-200">
-            <ChipGroup label="중요도" options={IMPORTANCE} value={importance} onChange={setImportance} />
-            <ChipGroup label="마감" options={DEADLINES} value={deadline} onChange={changeDeadline} />
-            {deadline === '여유' && (
+          <div id="task-options" className="flex flex-col gap-2.5 pt-1 animate-in fade-in slide-in-from-top-1 duration-200">
+            <ChipGroup label="중요도" options={PRIORITY_OPTIONS} value={priority} onChange={setPriority} />
+            <ChipGroup label="마감" options={DEADLINE_OPTIONS} value={deadline} onChange={changeDeadline} />
+            {deadline === 'relaxed' && (
               <div className="flex items-center gap-2 pl-12 animate-in fade-in slide-in-from-top-1 duration-200">
                 <label htmlFor="task-due-date" className="shrink-0 text-xs text-muted-foreground">
                   마감일 직접 선택
@@ -329,7 +485,7 @@ function TaskSection({
                   min={minDueDate()}
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
-                  className={cn(FIELD, 'min-w-0 flex-1 py-2 font-mono text-sm [color-scheme:dark]')}
+                  className={cn(FIELD, 'min-w-0 flex-1 py-2 font-mono text-sm')}
                 />
                 {dueDate && (
                   <button
@@ -348,15 +504,19 @@ function TaskSection({
 
       {tasks.length > 0 && (
         <ul className="flex flex-col gap-1.5">
-          {tasks.map((t) => (
-            <li key={t.id} className="flex items-center gap-2 rounded-xl bg-secondary px-3 py-2.5">
-              <span className="min-w-0 flex-1 truncate text-sm">{t.title}</span>
-              <span className="font-mono text-xs text-muted-foreground">{formatDuration(t.duration)}</span>
-              {t.importance && <OptionBadge>중요 {t.importance}</OptionBadge>}
-              {t.deadline && <OptionBadge>{t.dueDate ? formatDueDate(t.dueDate) : t.deadline}</OptionBadge>}
-              <RemoveButton label={`${t.title} 삭제`} onClick={() => onChange(tasks.filter((x) => x.id !== t.id))} />
-            </li>
-          ))}
+          {tasks.map((t) => {
+            const pLabel = priorityToLabel(t.priority)
+            const dLabel = deadlineToLabel(t.deadline)
+            return (
+              <li key={t.id} className="flex items-center gap-2 rounded-xl bg-secondary px-3 py-2.5">
+                <span className="min-w-0 flex-1 truncate text-sm">{t.title}</span>
+                <span className="shrink-0 font-mono text-xs text-muted-foreground">{formatDuration(t.duration)}</span>
+                {pLabel && <OptionBadge>중요 {pLabel}</OptionBadge>}
+                {dLabel && <OptionBadge>{t.dueDate ? formatDueDate(t.dueDate) : dLabel}</OptionBadge>}
+                <RemoveButton label={`${t.title} 삭제`} onClick={() => onChange(tasks.filter((x) => x.id !== t.id))} />
+              </li>
+            )
+          })}
         </ul>
       )}
     </section>
@@ -370,7 +530,7 @@ function ChipGroup<T extends string>({
   onChange,
 }: {
   label: string
-  options: T[]
+  options: { value: T; label: string }[]
   value?: T
   onChange: (v: T | undefined) => void
 }) {
@@ -379,13 +539,13 @@ function ChipGroup<T extends string>({
       <span className="w-10 text-xs text-muted-foreground">{label}</span>
       <div className="flex gap-1.5">
         {options.map((opt) => {
-          const active = value === opt
+          const active = value === opt.value
           return (
             <button
-              key={opt}
+              key={opt.value}
               type="button"
               aria-pressed={active}
-              onClick={() => onChange(active ? undefined : opt)}
+              onClick={() => onChange(active ? undefined : opt.value)}
               className={cn(
                 'h-8 rounded-full px-3.5 text-xs font-medium ring-1 transition',
                 active
@@ -393,7 +553,7 @@ function ChipGroup<T extends string>({
                   : 'bg-transparent text-muted-foreground ring-input hover:text-foreground',
               )}
             >
-              {opt}
+              {opt.label}
             </button>
           )
         })}
@@ -410,7 +570,7 @@ function AddButton() {
   return (
     <button
       type="submit"
-      className="inline-flex h-11 shrink-0 items-center gap-1 rounded-xl bg-foreground/90 px-3.5 text-sm font-medium text-background transition hover:bg-foreground"
+      className="inline-flex h-11 shrink-0 items-center gap-1 rounded-xl bg-foreground px-3.5 text-sm font-medium text-background transition hover:bg-foreground/90"
     >
       <Plus className="size-4" aria-hidden="true" />
       추가
@@ -424,7 +584,7 @@ function RemoveButton({ label, onClick }: { label: string; onClick: () => void }
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="-mr-1 inline-flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:bg-background/40 hover:text-foreground"
+      className="-mr-1 inline-flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:bg-background/60 hover:text-foreground"
     >
       <X className="size-4" aria-hidden="true" />
     </button>

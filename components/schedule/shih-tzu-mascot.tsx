@@ -3,9 +3,11 @@
 import { useId } from 'react'
 import { cn } from '@/lib/utils'
 
+export type ShihTzuMood = 'sleepy' | 'calm' | 'happy' | 'cheer'
+
 interface Props {
   className?: string
-  mood?: 'happy' | 'cheer'
+  mood?: ShihTzuMood
   label?: string
 }
 
@@ -16,6 +18,9 @@ export function ShihTzuMascot({ className, mood = 'happy', label = '귀여운 �
   const headId = `${id}-head`
   const bodyId = `${id}-body`
   const ribbonId = `${id}-ribbon`
+  const isHappy = mood === 'happy' || mood === 'cheer'
+  const isSleepy = mood === 'sleepy'
+
   return (
     <svg
       viewBox="0 0 180 180"
@@ -27,8 +32,8 @@ export function ShihTzuMascot({ className, mood = 'happy', label = '귀여운 �
     >
       <defs>
         <radialGradient id={glowId} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#f2b45c" stopOpacity="0.26" />
-          <stop offset="65%" stopColor="#f2b45c" stopOpacity="0.06" />
+          <stop offset="0%" stopColor="#f2b45c" stopOpacity="0.28" />
+          <stop offset="65%" stopColor="#f2b45c" stopOpacity="0.08" />
           <stop offset="100%" stopColor="#f2b45c" stopOpacity="0" />
         </radialGradient>
         <linearGradient id={earId} x1="0" y1="0" x2="0" y2="1">
@@ -46,23 +51,30 @@ export function ShihTzuMascot({ className, mood = 'happy', label = '귀여운 �
         </linearGradient>
         <linearGradient id={ribbonId} x1="70" y1="32" x2="110" y2="48" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#f8ca7e" />
-          <stop offset="100%" stopColor="#e39c3e" />
+          <stop offset="100%" stopColor="#d9822b" />
         </linearGradient>
       </defs>
 
-      {/* Cozy lamp ambient glow */}
+      {/* Warm cozy ambient glow */}
       <circle cx="90" cy="92" r="82" fill={`url(#${glowId})`} />
 
       {/* Ground shadow */}
-      <ellipse cx="90" cy="155" rx="46" ry="8" fill="#0c1015" fillOpacity="0.6" />
+      <ellipse cx="90" cy="155" rx="46" ry="8" fill="#8b7355" fillOpacity="0.22" />
 
-      {/* Tiny stars & sparkles */}
-      <g fill="#f2b45c" opacity="0.9">
-        <path d="M31 54L33.2 59.8L39 62L33.2 64.2L31 70L28.8 64.2L23 62L28.8 59.8L31 54Z" />
-        <path d="M148 44L149.7 48.3L154 50L149.7 51.7L148 56L146.3 51.7L142 50L146.3 48.3L148 44Z" opacity="0.8" />
-        <circle cx="152" cy="70" r="2.2" opacity="0.65" />
-        <circle cx="29" cy="84" r="1.8" opacity="0.5" />
-      </g>
+      {/* Mood accents */}
+      {isSleepy ? (
+        <g fill="#b57a34" opacity="0.85" fontFamily="sans-serif" fontWeight="700">
+          <text x="132" y="48" fontSize="14">z</text>
+          <text x="145" y="34" fontSize="19" opacity="0.65">z</text>
+        </g>
+      ) : (
+        <g fill="#e09438" opacity={isHappy ? '0.95' : '0.6'}>
+          <path d="M31 54L33.2 59.8L39 62L33.2 64.2L31 70L28.8 64.2L23 62L28.8 59.8L31 54Z" />
+          <path d="M148 44L149.7 48.3L154 50L149.7 51.7L148 56L146.3 51.7L142 50L146.3 48.3L148 44Z" opacity="0.8" />
+          <circle cx="152" cy="70" r="2.2" opacity="0.65" />
+          <circle cx="29" cy="84" r="1.8" opacity="0.5" />
+        </g>
+      )}
 
       {/* Wagging fluffy tail */}
       <path
@@ -96,6 +108,16 @@ export function ShihTzuMascot({ className, mood = 'happy', label = '귀여운 �
         fill="#fffbf5"
       />
 
+      {/* Tiny planner note held in sleepy mood */}
+      {isSleepy && (
+        <g transform="rotate(-6 90 142)">
+          <rect x="68" y="128" width="44" height="27" rx="5" fill="#fffdf8" stroke="#c9b498" strokeWidth="1.8" />
+          <line x1="76" y1="136" x2="104" y2="136" stroke="#d9822b" strokeWidth="2.2" strokeLinecap="round" />
+          <line x1="76" y1="143" x2="98" y2="143" stroke="#d6c5ad" strokeWidth="2" strokeLinecap="round" />
+          <line x1="76" y1="149" x2="92" y2="149" stroke="#d6c5ad" strokeWidth="2" strokeLinecap="round" />
+        </g>
+      )}
+
       {/* Paws */}
       <g fill="#fff8ee" stroke="#dfd0b8" strokeWidth="1.2">
         <ellipse cx="72" cy="151" rx="11" ry="6.5" />
@@ -111,7 +133,7 @@ export function ShihTzuMascot({ className, mood = 'happy', label = '귀여운 �
       {/* Collar & tiny amber charm */}
       <path
         d="M66 117C73 123 81 125 90 125C99 125 107 123 114 117"
-        stroke="#e39c3e"
+        stroke="#d9822b"
         strokeWidth="5"
         strokeLinecap="round"
       />
@@ -194,29 +216,33 @@ export function ShihTzuMascot({ className, mood = 'happy', label = '귀여운 �
       <ellipse cx="62" cy="91" rx="6.5" ry="4" fill="#f29b82" fillOpacity="0.45" />
       <ellipse cx="118" cy="91" rx="6.5" ry="4" fill="#f29b82" fillOpacity="0.45" />
 
-      {/* Eyes */}
-      {mood === 'cheer' ? (
+      {/* Eyes by mood */}
+      {isHappy ? (
         <g stroke="#2c1f17" strokeWidth="3.6" strokeLinecap="round" fill="none">
           <path d="M62 79C64.5 73.5 71.5 73.5 74 79" />
           <path d="M106 79C108.5 73.5 115.5 73.5 118 79" />
         </g>
+      ) : isSleepy ? (
+        <g stroke="#2c1f17" strokeWidth="3.2" strokeLinecap="round" fill="none">
+          <path d="M61.5 79.5C64.5 82.8 71.5 82.8 74.5 79.5" />
+          <path d="M105.5 79.5C108.5 82.8 115.5 82.8 118.5 79.5" />
+        </g>
       ) : (
         <g>
-          {/* Left eye */}
-          <ellipse cx="68.5" cy="79" rx="7.2" ry="7.8" fill="#2b1e16" />
-          <circle cx="66" cy="76.2" r="2.6" fill="#ffffff" />
-          <circle cx="71.2" cy="81.6" r="1.2" fill="#ffffff" fillOpacity="0.85" />
-          {/* Right eye */}
-          <ellipse cx="111.5" cy="79" rx="7.2" ry="7.8" fill="#2b1e16" />
-          <circle cx="109" cy="76.2" r="2.6" fill="#ffffff" />
-          <circle cx="114.2" cy="81.6" r="1.2" fill="#ffffff" fillOpacity="0.85" />
+          {/* Calm gentle eyes */}
+          <ellipse cx="68.5" cy="79" rx="6.6" ry="7" fill="#2b1e16" />
+          <circle cx="66.2" cy="76.6" r="2.3" fill="#ffffff" />
+          <circle cx="71" cy="81.2" r="1.1" fill="#ffffff" fillOpacity="0.85" />
+          <ellipse cx="111.5" cy="79" rx="6.6" ry="7" fill="#2b1e16" />
+          <circle cx="109.2" cy="76.6" r="2.3" fill="#ffffff" />
+          <circle cx="114" cy="81.2" r="1.1" fill="#ffffff" fillOpacity="0.85" />
         </g>
       )}
 
       {/* Tiny friendly eyebrows */}
       <g stroke="#9b724c" strokeWidth="1.8" strokeLinecap="round">
-        <path d="M62 67.5C65 65.5 69.5 65.5 72.5 67.5" />
-        <path d="M107.5 67.5C110.5 65.5 115 65.5 118 67.5" />
+        <path d={isSleepy ? 'M62 70C65 69 69.5 69 72.5 70.5' : 'M62 67.5C65 65.5 69.5 65.5 72.5 67.5'} />
+        <path d={isSleepy ? 'M107.5 70.5C110.5 69 115 69 118 70' : 'M107.5 67.5C110.5 65.5 115 65.5 118 67.5'} />
       </g>
 
       {/* Button nose */}
@@ -226,12 +252,13 @@ export function ShihTzuMascot({ className, mood = 'happy', label = '귀여운 �
       />
       <ellipse cx="88.3" cy="87.2" rx="2.1" ry="1.1" fill="#7c6252" fillOpacity="0.6" />
 
-      {/* Tiny peeking tongue & happy smile */}
-      <path
-        d="M85.5 99.5C85.5 103.5 87.6 106 90 106C92.4 106 94.5 103.5 94.5 99.5"
-        fill="#ee8e8a"
-      />
-      <path d="M90 99.5V103.5" stroke="#d96b67" strokeWidth="1" strokeLinecap="round" />
+      {/* Mouth / smile */}
+      {isHappy && (
+        <>
+          <path d="M85.5 99.5C85.5 103.5 87.6 106 90 106C92.4 106 94.5 103.5 94.5 99.5" fill="#ee8e8a" />
+          <path d="M90 99.5V103.5" stroke="#d96b67" strokeWidth="1" strokeLinecap="round" />
+        </>
+      )}
       <path
         d="M90 93.8V96.2M81 97C83.5 100.5 87.8 100.5 90 96.2C92.2 100.5 96.5 100.5 99 97"
         stroke="#3a281e"

@@ -2,25 +2,20 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
+  DEFAULT_DAY_END,
   INITIAL_APP_STATE,
   buildFallbackComment,
   buildPlanHash,
   buildSchedule,
-  deadlineToLabel,
   nextSortMode,
-  priorityToLabel,
   sortScheduleItems,
   type AppState,
-  type Deadline,
-  type FixedEvent,
-  type Importance,
+  type FixedEventV3,
   type Plan,
-  type Priority,
   type Screen,
   type SortMode,
   type Strategy,
-  type Task,
-  type TaskDeadline,
+  type TaskV3,
 } from '@/lib/schedule'
 import { scheduleRepository } from '@/lib/storage'
 import { StepIndicator } from './step-indicator'
@@ -29,8 +24,6 @@ import { InputScreen } from './input-screen'
 import { ResultScreen } from './result-screen'
 import { FocusScreen } from './focus-screen'
 
-const IMPORTANCE_TO_PRIORITY: Record<Importance, Priority> = { 상: 'high', 중: 'medium', 하: 'low' }
-const DEADLINE_TO_TASK: Record<Deadline, TaskDeadline> = { 오늘: 'today', 내일: 'tomorrow', 여유: 'relaxed' }
 const SORT_TO_STRATEGY: Record<SortMode, Strategy> = { 0: 'priority', 1: 'short', 2: 'shuffle' }
 
 export function ScheduleApp() {
@@ -76,25 +69,7 @@ export function ScheduleApp() {
     window.scrollTo({ top: 0 })
   }
 
-  // Legacy UI adapters (replaced when Phases 3-4 migrate child screens to v3 directly)
-  const legacyFixed = useMemo<FixedEvent[]>(
-    () => state.fixedEvents.map((f) => ({ id: f.id, start: f.startMin, end: f.endMin, title: f.title })),
-    [state.fixedEvents],
-  )
-
-  const legacyTasks = useMemo<Task[]>(
-    () =>
-      state.tasks.map((t) => ({
-        id: t.id,
-        title: t.title,
-        duration: t.duration,
-        importance: priorityToLabel(t.priority),
-        deadline: deadlineToLabel(t.deadline),
-        dueDate: t.dueDate,
-      })),
-    [state.tasks],
-  )
-
+  // Legacy UI adapter for S2/S3 (removed in Phase 4)
   const legacyPlan = useMemo<Plan | null>(() => {
     if (state.schedule.length === 0 && state.unscheduled.length === 0) return null
     return {
@@ -115,22 +90,28 @@ export function ScheduleApp() {
     return idx === -1 ? state.schedule.length : idx
   }, [state.schedule])
 
-  const handleChangeFixed = (fixed: FixedEvent[]) => {
-    update({
-      fixedEvents: fixed.map((f) => ({ id: f.id, title: f.title, startMin: f.start, endMin: f.end })),
-    })
+  const handleChangeFixed = (fixedEvents: FixedEventV3[]) => {
+    update({ fixedEvents })
   }
 
-  const handleChangeTasks = (tasks: Task[]) => {
-    update({
-      tasks: tasks.map((t) => ({
-        id: t.id,
-        title: t.title,
-        duration: t.duration,
-        priority: t.importance ? IMPORTANCE_TO_PRIORITY[t.importance] : null,
-        deadline: t.deadline ? DEADLINE_TO_TASK[t.deadline] : null,
-        dueDate: t.dueDate,
-      })),
+  const handleChangeTasks = (tasks: TaskV3[]) => {
+    update({ tasks })
+  }
+
+  const handleChangeDayEndMin = (dayEndMin: number) => {
+    update({ dayEndMin })
+  }
+
+  const handleClearAll = () => {
+    void scheduleRepository.clear()
+    setState({
+      ...INITIAL_APP_STATE,
+      dayEndMin: state.dayEndMin || DEFAULT_DAY_END,
+      fixedEvents: [],
+      tasks: [],
+      schedule: [],
+      unscheduled: [],
+      aiCommentCache: null,
     })
   }
 
@@ -247,11 +228,14 @@ export function ScheduleApp() {
         </div>
       ) : state.lastScreen === 'input' ? (
         <InputScreen
-          fixed={legacyFixed}
-          tasks={legacyTasks}
+          fixedEvents={state.fixedEvents}
+          tasks={state.tasks}
+          dayEndMin={state.dayEndMin}
           savedPulse={savedPulse}
           onChangeFixed={handleChangeFixed}
           onChangeTasks={handleChangeTasks}
+          onChangeDayEndMin={handleChangeDayEndMin}
+          onClearAll={handleClearAll}
           onGenerate={generate}
           onToast={showToast}
         />
@@ -276,11 +260,14 @@ export function ScheduleApp() {
         />
       ) : (
         <InputScreen
-          fixed={legacyFixed}
-          tasks={legacyTasks}
+          fixedEvents={state.fixedEvents}
+          tasks={state.tasks}
+          dayEndMin={state.dayEndMin}
           savedPulse={savedPulse}
           onChangeFixed={handleChangeFixed}
           onChangeTasks={handleChangeTasks}
+          onChangeDayEndMin={handleChangeDayEndMin}
+          onClearAll={handleClearAll}
           onGenerate={generate}
           onToast={showToast}
         />
