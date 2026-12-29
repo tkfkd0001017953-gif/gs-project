@@ -44,19 +44,19 @@ flowchart LR
 코드를 건드리기 전에 PRD v0.3과 현재 코드가 충돌하는 항목을 먼저 확정합니다.
 
 ### 작업 체크리스트
-- [ ] **의사결정 확정 (아래 표 결정 후 진행)**
+- [x] **의사결정 확정 (아래 표 결정 후 진행)** — 상세 로그: [logs/2026-12-29-phase-0-decisions.md](./logs/2026-12-29-phase-0-decisions.md)
   | 항목 | PRD v0.3 기준 | 현재 코드 | 확정 선택 |
   | :--- | :--- | :--- | :--- |
-  | 테마 | 따뜻한 라이트(크림·베이지) | 다크 차콜 + 앰버 | `[ ] 라이트 / [ ] 다크 / [ ] 토글` |
-  | PC 레이아웃 | 단일 칼럼(`480~540px`) | PC 2단 반응형 | `[ ] 반응형 유지 / [ ] 단일 칼럼` |
-  | 시츄 에셋 | 투명 PNG/WebP (`≤50KB`, 3종) | 커스텀 SVG (`2종`) | `[ ] PNG·WebP / [ ] SVG 확장` |
-  | 할 일 제약 & `dueDate` | `40자` / `5~360분` / 날짜 피커 없음 | `30자` / `5~600분` / `dueDate` 있음 | `[ ] PRD 통일 / [ ] dueDate 유지` |
-  | 패키지 매니저 | 미지정 (`pnpm` lock 존재) | `npm` + `pnpm-lock.yaml` 공존 | `[ ] npm 통일 / [ ] pnpm 통일` |
-  | S2 `"정상/폴백 예시"` 토글 | 미정의 (실제 AI 연동) | UI 노출 중 | `[ ] 제거 / [ ] dev 전용` |
-- [ ] `package-lock.json` / `pnpm-lock.yaml` 중 미사용 락파일 정리
-- [ ] `.env.example` 작성 (`GEMINI_API_KEY`, `GEMINI_MODEL`, `ALLOWED_ORIGINS` 키 이름만 기재, 실제 값은 `.env.local`에만 저장)
-- [ ] LAN IP(`172.21.41.43:3000`) 개발 접속 필요 시 `next.config.ts`에 `allowedDevOrigins` 추가
-- [ ] GitHub 원격 저장소 첫 푸시 완료 (`git push -u origin main`) 및 기준선 확인
+  | 테마 | 따뜻한 라이트(크림·베이지) | 다크 차콜 + 앰버 | **`[x] 라이트 전환`** (Phase 3에서 적용) |
+  | PC 레이아웃 | 단일 칼럼(`480~540px`) | PC 2단 반응형 | **`[x] PC 2단 반응형 + 모바일 1단 유지`** |
+  | 시츄 에셋 | 투명 PNG/WebP (`≤50KB`, 3종) | 커스텀 SVG (`2종`) | **`[x] SVG 유지 + sleepy/calm 3종 확장`** |
+  | 할 일 제약 & `dueDate` | `40자` / `5~360분` / 날짜 피커 없음 | `30자` / `5~600분` / `dueDate` 있음 | **`[x] PRD 통일(40자/360분/빠른 칩) + dueDate 유지`** |
+  | 패키지 매니저 | 미지정 (`pnpm` lock 존재) | `npm` + `pnpm-lock.yaml` 공존 | **`[x] npm 통일`** (`pnpm-lock.yaml`·`pnpm-workspace.yaml` 제거) |
+  | S2 `"정상/폴백 예시"` 토글 | 미정의 (실제 AI 연동) | UI 노출 중 | **`[x] dev 환경 전용 노출`** (배포 시 자동 숨김) |
+- [x] `package-lock.json` / `pnpm-lock.yaml` 중 미사용 락파일 정리 (`pnpm-lock.yaml`, `pnpm-workspace.yaml`, `package.json` `packageManager` 제거 완료)
+- [x] `.env.example` 작성 (`GEMINI_API_KEY`, `GEMINI_MODEL`, `ALLOWED_ORIGINS` 키 이름만 기재, 실제 값은 `.env.local`에만 저장) — `.gitignore`에 `!.env.example` 예외 추가 완료
+- [ ] LAN IP(`172.21.41.43:3000`) 개발 접속 필요 시 `next.config.ts`에 `allowedDevOrigins` 추가 *(필요 시 진행)*
+- [ ] GitHub 원격 저장소 첫 푸시 완료 (`git push -u origin main`) 및 기준선 확인 *(SSH 키 GitHub 등록 대기)*
 
 ### 완료 조건 (DoD)
 - 위 의사결정 6건이 확정되어 있고, `prd.md`와 다르게 결정된 항목은 변경 사유가 `docs/logs/` 또는 `prd.md`에 기록되어 있다.
