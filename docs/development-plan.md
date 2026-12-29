@@ -56,7 +56,7 @@ flowchart LR
 - [x] `package-lock.json` / `pnpm-lock.yaml` 중 미사용 락파일 정리 (`pnpm-lock.yaml`, `pnpm-workspace.yaml`, `package.json` `packageManager` 제거 완료)
 - [x] `.env.example` 작성 (`GEMINI_API_KEY`, `GEMINI_MODEL`, `ALLOWED_ORIGINS` 키 이름만 기재, 실제 값은 `.env.local`에만 저장) — `.gitignore`에 `!.env.example` 예외 추가 완료
 - [ ] LAN IP(`172.21.41.43:3000`) 개발 접속 필요 시 `next.config.ts`에 `allowedDevOrigins` 추가 *(필요 시 진행)*
-- [ ] GitHub 원격 저장소 첫 푸시 완료 (`git push -u origin main`) 및 기준선 확인 *(SSH 키 GitHub 등록 대기)*
+- [x] GitHub 원격 저장소 첫 푸시 완료 (`git push -u origin main`) 및 기준선 확인 (`a120fcf` → `origin/main` 동기화 완료)
 
 ### 완료 조건 (DoD)
 - 위 의사결정 6건이 확정되어 있고, `prd.md`와 다르게 결정된 항목은 변경 사유가 `docs/logs/` 또는 `prd.md`에 기록되어 있다.
@@ -244,18 +244,18 @@ UI 변경 전에 핵심 계산 규칙을 순수 함수로 먼저 완성·검증�
 ## Phase 6. 통합 QA, Vercel 배포 & 지인 테스트
 
 ### 작업 체크리스트
-- [ ] 정적 검증 및 프로덕션 빌드 통과
+- [x] 정적 검증 및 프로덕션 빌드 통과 (`logs/2026-12-29-mvp-qa.md`)
   ```bash
   npx next typegen && npx tsc --noEmit && npm run build
   ```
-- [ ] **PRD §9 인수 기준 7개 전수 테스트**
+- [ ] **PRD §9 인수 기준 7개 전수 테스트** *(로직 단언 테스트 통과, 브라우저·실키 최종 확인 대기)*
   - [ ] **1분 컷 & 시츄 가시성:** 모바일 `360×640` 첫 화면 노출 및 60초 내 `[일정 짜기]` 통과
-  - [ ] **자정 넘김·예시:** 기본(`02:00`) 방 청소 배치/빨래 미배치, 밤샘(`04:00`) 빨래 배치
-  - [ ] **유효성·충돌:** 빈 값·역전·고정 겹침 차단, `06:00~09:00` 표시, `[시간 바꾸기]` 할 일 전용 및 비중복
-  - [ ] **토큰 방어:** S1↔S2 왕복·F5 중복 호출 0건, 압축 `lines`, `maxOutputTokens: 150`
-  - [ ] **429 / 오프라인 폴백:** 잘못된 키·오프라인·3초 지연 시 3초 이내 전환
-  - [ ] **파싱 오류 복구:** `schedule_navi_mvp_v3` 손상 후 새로고침 시 빈 상태 정상 복구
-  - [ ] **문구·복사:** 전 화면 2줄 초과 문구 0건, `[하루 스케줄 내비 결과]` + `새벽` 표기 포함
+  - [x] **자정 넘김·예시:** 기본(`02:00`) 방 청소 배치/빨래 미배치, 밤샘(`04:00`) 빨래 배치 *(Phase 1 단언 통과)*
+  - [x] **유효성·충돌:** 빈 값·역전·고정 겹침 차단, `06:00~09:00` 표시, `[시간 바꾸기]` 할 일 전용 및 비중복 *(Phase 1·3·4 반영 및 단언 통과)*
+  - [x] **토큰 방어:** S1↔S2 왕복·F5 중복 호출 0건, 압축 `lines`, `maxOutputTokens: 150` *(Phase 5 구현 및 단언 통과)*
+  - [ ] **429 / 오프라인 폴백:** 잘못된 키·오프라인·3초 지연 시 3초 이내 전환 *(키 미설정 폴백 단언 통과, 브라우저 확인 대기)*
+  - [x] **파싱 오류 복구:** `schedule_navi_mvp_v3` 손상 후 새로고침 시 빈 상태 정상 복구 *(Phase 2 단언 통과)*
+  - [x] **문구·복사:** 전 화면 2줄 초과 문구 0건, `[하루 스케줄 내비 결과]` + `새벽` 표기 포함 *(Phase 1 단언 및 카피 반영 완료)*
 - [ ] **Vercel 배포:** 환경변수(`GEMINI_API_KEY`, `GEMINI_MODEL`, `ALLOWED_ORIGINS`) 등록 → Preview 및 Production URL 호출 검증
 - [ ] **지인 3~5명 실사용 테스트** (PRD §2.3 성공 지표 측정) 및 결과를 `docs/logs/YYYY-MM-DD-mvp-qa.md`에 기록
 
