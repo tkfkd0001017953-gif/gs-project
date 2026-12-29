@@ -8,13 +8,10 @@ import {
   buildPlanHash,
   buildSchedule,
   nextSortMode,
-  sortScheduleItems,
   type AppState,
   type FixedEventV3,
-  type Plan,
+  type ScheduleItem,
   type Screen,
-  type SortMode,
-  type Strategy,
   type TaskV3,
 } from '@/lib/schedule'
 import { scheduleRepository } from '@/lib/storage'
@@ -24,12 +21,10 @@ import { InputScreen } from './input-screen'
 import { ResultScreen } from './result-screen'
 import { FocusScreen } from './focus-screen'
 
-const SORT_TO_STRATEGY: Record<SortMode, Strategy> = { 0: 'priority', 1: 'short', 2: 'shuffle' }
-
 export function ScheduleApp() {
   const [state, setState] = useState<AppState>(INITIAL_APP_STATE)
   const [hydrated, setHydrated] = useState(false)
-  const [fallbackComment, setFallbackComment] = useState(false)
+  const [fallbackPreview, setFallbackPreview] = useState(false)
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null)
   const [savedPulse, setSavedPulse] = useState(0)
   const firstSave = useRef(true)
@@ -68,22 +63,6 @@ export function ScheduleApp() {
     update({ lastScreen })
     window.scrollTo({ top: 0 })
   }
-
-  // Legacy UI adapter for S2/S3 (removed in Phase 4)
-  const legacyPlan = useMemo<Plan | null>(() => {
-    if (state.schedule.length === 0 && state.unscheduled.length === 0) return null
-    return {
-      items: state.schedule.map((item) => ({
-        id: item.id,
-        kind: item.type === 'fixed' ? 'fixed' : 'auto',
-        title: item.title,
-        start: item.startMin,
-        duration: item.duration,
-      })),
-      unplaced: state.unscheduled.map((u) => ({ id: u.id, title: u.title, duration: u.duration })),
-      strategy: SORT_TO_STRATEGY[state.sortMode],
-    }
-  }, [state.schedule, state.unscheduled, state.sortMode])
 
   const focusIndex = useMemo(() => {
     const idx = state.schedule.findIndex((item) => !item.done)
@@ -166,32 +145,8 @@ export function ScheduleApp() {
     showToast('새 순서로 다시 짰어요.')
   }
 
-  const handleChangePlan = (plan: Plan) => {
-    const byId = new Map(state.schedule.map((item) => [item.id, item]))
-    const updated = sortScheduleItems(
-      plan.items.map((p) => {
-        const existing = byId.get(p.id)
-        if (existing) {
-          return {
-            ...existing,
-            startMin: p.start,
-            endMin: p.start + p.duration,
-            duration: p.duration,
-          }
-        }
-        return {
-          id: p.id,
-          refId: p.id,
-          type: p.kind === 'fixed' ? 'fixed' : 'task',
-          title: p.title,
-          startMin: p.start,
-          endMin: p.start + p.duration,
-          duration: p.duration,
-          done: false,
-        }
-      }),
-    )
-    update({ schedule: updated })
+  const handleChangeSchedule = (schedule: ScheduleItem[]) => {
+    update({ schedule })
   }
 
   const handleCompleteFocus = () => {
@@ -219,6 +174,14 @@ export function ScheduleApp() {
     window.scrollTo({ top: 0 })
   }
 
+  const currentComment =
+    state.aiCommentCache?.comment ??
+    buildFallbackComment({
+      schedule: state.schedule,
+      unscheduledCount: state.unscheduled.length,
+      sortMode: state.sortMode,
+    })
+
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[460px] flex-col bg-background sm:max-w-2xl lg:max-w-5xl xl:max-w-6xl">
       <StepIndicator current={state.lastScreen} />
@@ -239,20 +202,25 @@ export function ScheduleApp() {
           onGenerate={generate}
           onToast={showToast}
         />
-      ) : state.lastScreen === 'result' && legacyPlan ? (
+      ) : state.lastScreen === 'result' && (state.schedule.length > 0 || state.unscheduled.length > 0) ? (
         <ResultScreen
-          plan={legacyPlan}
-          fallbackComment={fallbackComment}
-          onToggleFallback={setFallbackComment}
-          onChangePlan={handleChangePlan}
+          schedule={state.schedule}
+          unscheduled={state.unscheduled}
+          dayEndMin={state.dayEndMin}
+          sortMode={state.sortMode}
+          comment={currentComment}
+          isFallback={(state.aiCommentCache?.source ?? 'fallback') === 'fallback'}
+          fallbackPreview={fallbackPreview}
+          onToggleFallbackPreview={setFallbackPreview}
+          onChangeSchedule={handleChangeSchedule}
           onRegenerate={regenerate}
           onBack={() => goTo('input')}
           onFocus={startFocus}
           onToast={showToast}
         />
-      ) : state.lastScreen === 'focus' && legacyPlan ? (
+      ) : state.lastScreen === 'focus' && state.schedule.length > 0 ? (
         <FocusScreen
-          items={legacyPlan.items}
+          items={state.schedule}
           index={focusIndex}
           onComplete={handleCompleteFocus}
           onShowPlan={() => goTo('result')}
