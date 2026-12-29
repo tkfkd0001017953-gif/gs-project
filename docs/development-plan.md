@@ -74,31 +74,31 @@ UI 변경 전에 핵심 계산 규칙을 순수 함수로 먼저 완성·검증�
 - [lib/schedule.ts](../lib/schedule.ts)
 
 ### 작업 체크리스트
-- [ ] **연장 분 상수·타입 정의**
+- [x] **연장 분 상수·타입 정의**
   - 입력 가능 범위: `INPUT_START = 6 * 60` (`360`), `INPUT_END = 28 * 60` (`1680`, 새벽 04:00)
   - 자동 배치 시작: `DAY_START = 9 * 60` (`540`)
   - 야간 마감 프리셋: `DAY_END_PRESETS` — 자정 `1440` / **기본 `1560`** / 밤샘 `1680`
-- [ ] **시간 포맷터 확장**
+- [x] **시간 포맷터 확장**
   - `toTimeLabel(min)`: `min >= 1440`이면 `새벽 HH:MM` (`1440 → 새벽 00:00`, `1560 → 새벽 02:00`, `1680 → 새벽 04:00`), 미만이면 `HH:MM`
-- [ ] **고정 일정 클리핑 & 유효성**
+- [x] **고정 일정 클리핑 & 유효성**
   - 빈 블록 계산 시에만 `[540, dayEndMin]`으로 클리핑 (`Math.max(540, f.startMin) ~ Math.min(dayEndMin, f.endMin)`)
   - `09:00` 이전 / `dayEndMin` 이후 고정 일정도 결과 리스트에 그대로 보존
   - `hasFixedOverlap(fixed, candidate)` 추가 (고정 일정 등록 시 겹침 차단용)
-- [ ] **데이터 스키마 v3 정렬**
+- [x] **데이터 스키마 v3 정렬**
   - `ScheduleItem`: `{ id, refId, type: 'fixed' | 'task', title, startMin, endMin, duration, done }`
   - `AppState`: `{ version: 3, lastScreen, dayEndMin, sortMode, fixedEvents, tasks, schedule, unscheduled, aiCommentCache }`
-- [ ] **정렬 3모드 정합성 확보**
+- [x] **정렬 3모드 정합성 확보**
   - `Mode 0` (큰 돌 먼저): 마감(`오늘 → 내일 → 여유 → 미입력`) → 중요도(`상 → 중 → 하 → 미입력`) → 소요시간(내림차순)
   - `Mode 1` (짧은 일 우선): 마감·중요도 동일 → 소요시간(오름차순)
   - `Mode 2` (유연 셔플): 마감 `오늘` 우선 유지 후 나머지 셔플 (**직전 결과와 동일 시 최대 3회 재시도**)
-- [ ] **`[시간 바꾸기]` 비중복 후보 계산**
+- [x] **`[시간 바꾸기]` 비중복 후보 계산**
   - `availableStartOptions(schedule, target, dayEndMin)`: `540 ~ (dayEndMin - duration)` 범위에서 겹치지 않는 시각(30분 격자 + 현재 빈 블록 시작 시각)만 반환
-- [ ] **배치 해시 생성 함수 (`buildPlanHash`)**
+- [x] **배치 해시 생성 함수 (`buildPlanHash`)**
   - 형식: `${dayEndMin}|${sortMode}|${요약}|U${unscheduled.length}`
-- [ ] **확정 샘플 데이터 교체 (PRD §5.1)**
+- [x] **확정 샘플 데이터 교체 (PRD §5.1)**
   - 고정 3건: `전공수업 (09:00~12:00)`, `팀플 회의 (14:00~16:00)`, `아르바이트 (18:00~22:00)`
   - 할 일 6건: `과제 PPT 만들기(90/상/오늘)`, `전공 기출문제 풀이(120/상/내일)`, `발표 대본 정리(120/중/내일)`, `영단어 암기(30/하/여유)`, `빨래 돌리기(60/하/미입력)`, `방 청소(90/하/미입력)`
-- [ ] **`planToText` 새벽 표기 & 조건부 폴백 6단계(`buildFallbackComment`)**
+- [x] **`planToText` 새벽 표기 & 조건부 폴백 6단계(`buildFallbackComment`)**
   - `[하루 스케줄 내비 결과]` + `새벽 HH:MM` 표기 + 미배치 0건 시 `(안 들어간 일: ...)` 줄 생략
   - PRD §7.3 우선순위 1~6번 그대로 구현 (`할 일 0건` → `고정 0건` → `미배치` → `짧은 일 우선` → `자정 이후 배치` → `기본`)
 
