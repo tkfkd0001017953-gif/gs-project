@@ -9,6 +9,7 @@
 | [prd.md](./prd.md) | `[PRD] 스케줄 자동 정리 내비게이션 (MVP v0.3 · 최종 확정안)` | `유사랑_202222235_PRD.md` | **최신 기준 문서(Source of Truth)** — 연장 분(새벽 00:00/02:00/04:00 프리셋), `ScheduleRepository` 추상화, Gemini API 6단계 방어, QA 체크리스트, Post-MVP 로드맵 |
 | [mvp-plan.md](./mvp-plan.md) | `[MVP 기획서] 스케줄 자동 정리 내비게이션 (v0.3 · PRD 정합성 반영)` | `유사랑_202222235_기획서.md` | `prd.md` v0.3과 정합성 동기화 완료 — 문제 정의, 성공 지표, In/Out-of-Scope, 3화면 플로우, 예시 데이터, 핵심 규칙, QA 및 로드맵 |
 | [screen-design.md](./screen-design.md) | `[MVP 화면기획서] 스케줄 자동 정리 내비게이션 (v0.3 · ASCII 밈 에디션)` | `유사랑_202222235_화면설계.md` | `prd.md` v0.3과 정합성 동기화 완료 — 3화면 ASCII 와이어프레임, 시츄 마스코트, 야간 마감 프리셋, 확정 샘플 결과, `[하루 스케줄 내비 결과]`, 6단계 방어 아키텍처 |
+| [development-plan.md](./development-plan.md) | `[개발 계획서] 스케줄 자동 정리 내비게이션 — 페이즈 설계 (MVP v0.3)` | *(신규 작성)* | PRD v0.3 순차 구현용 **Phase 0~6** 단계별 설계, 의존성 흐름도, 파일별 체크리스트, 완료 조건(DoD) 및 커밋 전략 |
 
 ## 폴더 · 파일명 규칙
 
