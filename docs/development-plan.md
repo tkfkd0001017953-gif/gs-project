@@ -123,12 +123,12 @@ UI 변경 전에 핵심 계산 규칙을 순수 함수로 먼저 완성·검증�
 - [components/schedule/schedule-app.tsx](../components/schedule/schedule-app.tsx)
 
 ### 작업 체크리스트
-- [ ] `ScheduleRepository` 인터페이스 정의 (`Promise<AppState>` 기반 비동기 시그니처로 향후 Supabase 교체 대비)
-- [ ] `localStorage` 키를 `schedule_navi_mvp_v3`로 통일
-- [ ] **안전 복구 검증:** `try/catch(JSON.parse)` + `version === 3` + 핵심 필드 타입 검증(`Array.isArray`, `typeof dayEndMin === 'number'` 등) 실패 시 흰 화면 없이 기본 빈 상태로 복구
-- [ ] `schedule-app.tsx` 상태가 `AppState` v3 스키마와 Repository를 사용하도록 연결
-- [ ] 새로고침 복구 규칙: `lastScreen`으로 복귀하되 `schedule`이 비어 있으면 강제 `S1` 이동
-- [ ] *(선택)* 기존 `schedule-navi-v1` 데이터가 있으면 무시 또는 일회성 초기화/마이그레이션 처리
+- [x] `ScheduleRepository` 인터페이스 정의 (`Promise<AppState>` 기반 비동기 시그니처로 향후 Supabase 교체 대비)
+- [x] `localStorage` 키를 `schedule_navi_mvp_v3`로 통일
+- [x] **안전 복구 검증:** `try/catch(JSON.parse)` + `version === 3` + 핵심 필드 타입 검증(`Array.isArray`, `typeof dayEndMin === 'number'` 등) 실패 시 흰 화면 없이 기본 빈 상태로 복구
+- [x] `schedule-app.tsx` 상태가 `AppState` v3 스키마와 Repository를 사용하도록 연결
+- [x] 새로고침 복구 규칙: `lastScreen`으로 복귀하되 `schedule`이 비어 있으면 강제 `S1` 이동
+- [x] *(선택)* 기존 `schedule-navi-v1` 데이터가 있으면 무시 또는 일회성 초기화/마이그레이션 처리 *(새 키 `schedule_navi_mvp_v3`로 깨끗하게 분리, 기존 키 무시)*
 
 ### 완료 조건 (DoD)
 - `components/` 하위에 직접 `localStorage` 참조가 0건이다.
