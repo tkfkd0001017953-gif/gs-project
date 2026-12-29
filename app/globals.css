@@ -1,0 +1,80 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-plex), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), var(--font-plex), ui-monospace, monospace;
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-fixed: var(--fixed);
+  --color-fixed-foreground: var(--fixed-foreground);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+}
+
+/* Night-friendly palette: charcoal slate + muted gray for fixed blocks + lamp amber for auto tasks */
+:root {
+  color-scheme: dark;
+  --radius: 0.875rem;
+
+  --background: #11161c;
+  --foreground: #e4e8ec;
+  --card: #19212a;
+  --card-foreground: #e4e8ec;
+  --popover: #1c252f;
+  --popover-foreground: #e4e8ec;
+
+  --primary: #f2b45c;
+  --primary-foreground: #1d1407;
+
+  --secondary: #232d38;
+  --secondary-foreground: #e4e8ec;
+  --muted: #232d38;
+  --muted-foreground: #8d98a5;
+  --accent: #232d38;
+  --accent-foreground: #e4e8ec;
+
+  --fixed: #2a333e;
+  --fixed-foreground: #b4bdc7;
+
+  --destructive: #e87a6c;
+  --border: rgb(228 232 236 / 0.08);
+  --input: rgb(228 232 236 / 0.12);
+  --ring: #f2b45c;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+  select {
+    color-scheme: dark;
+  }
+}
