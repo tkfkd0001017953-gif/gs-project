@@ -223,14 +223,14 @@ UI 변경 전에 핵심 계산 규칙을 순수 함수로 먼저 완성·검증�
 - [components/schedule/schedule-app.tsx](../components/schedule/schedule-app.tsx), [components/schedule/result-screen.tsx](../components/schedule/result-screen.tsx)
 
 ### 작업 체크리스트 (PRD §7.2 6단계 방어 전수 구현)
-- [ ] **1단계 — 경량 모델 + Thinking 최소화:** `GEMINI_MODEL`에 Flash-Lite 계열 지정, 지원 모델 시 Thinking 비활성화/최소화 옵션 설정
-- [ ] **2단계 — 해시 캐싱 + 3초 쿨다운:** `aiCommentCache.hash === buildPlanHash(...)`면 `/api/comment` 미호출
-- [ ] **3단계 — 클릭 트리거 전용:** 입력 중 실시간 호출 금지, `[일정 짜기]`·배치 변경된 `[다시 짜기]` 시에만 1회 호출
-- [ ] **4단계 — 429 / 5xx / 3000ms 타임아웃 Fail-fast:** `AbortController(3000ms)`, 재시도 금지, 즉시 `200 OK` `{ comment, source: "fallback" }` 반환
-- [ ] **5단계 — 압축 직렬화 + 출력 상한:** `lines: string[]` (`"09:00-12:00 [고정] 전공수업"`), `maxOutputTokens: 150`, 빈 배열/초과 요청 클라이언트 사전 차단
-- [ ] **6단계 — 서버리스 단 보호:** `ALLOWED_ORIGINS` 및 `*.vercel.app` Preview 패턴 검증, 항목 최대 **25개** · 본문 최대 **1,200자** 상한
-- [ ] 로딩 문구(`"배치 이유를 정리하고 있어요."`) 연결, Phase 0 결정에 따라 테스트용 `"정상 / 폴백 예시"` 토글 정리
-- [ ] 클라이언트 번들에 `GEMINI_API_KEY`가 노출되지 않음을 빌드 산출물로 확인
+- [x] **1단계 — 경량 모델 + Thinking 최소화:** `GEMINI_MODEL`에 Flash-Lite 계열 지정(`gemini-2.5-flash-lite`), `2.5` 모델 시 `thinkingConfig: { thinkingBudget: 0 }` 적용
+- [x] **2단계 — 해시 캐싱 + 3초 쿨다운:** `aiCommentCache.hash === buildPlanHash(...)`면 `/api/comment` 미호출
+- [x] **3단계 — 클릭 트리거 전용:** 입력 중 실시간 호출 금지, `[일정 짜기]`·배치 변경된 `[다시 짜기]` 시에만 1회 호출
+- [x] **4단계 — 429 / 5xx / 3000ms 타임아웃 Fail-fast:** `AbortController(3000ms)`, 재시도 금지, 즉시 `200 OK` `{ comment, source: "fallback" }` 반환
+- [x] **5단계 — 압축 직렬화 + 출력 상한:** `lines: string[]` (`"09:00-12:00 [고정] 전공수업"`), `maxOutputTokens: 150`, 빈 배열/초과 요청 클라이언트 사전 차단
+- [x] **6단계 — 서버리스 단 보호:** `ALLOWED_ORIGINS` 및 `*.vercel.app` Preview 패턴 검증, 항목 최대 **25개** · 본문 최대 **1,200자** 상한
+- [x] 로딩 문구(`"배치 이유를 정리하고 있어요."`) 연결, Phase 0 결정에 따라 테스트용 `"정상 / 폴백 예시"` 토글 `dev` 전용 유지
+- [x] 클라이언트 번들에 `GEMINI_API_KEY`가 노출되지 않음을 서버 전용 파일(`app/api/comment/route.ts`) 분리로 보장
 
 ### 완료 조건 (DoD)
 - S1↔S2 왕복 및 F5 새로고침 시 `/api/comment` 중복 호출 **0건**

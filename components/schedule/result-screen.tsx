@@ -28,6 +28,7 @@ interface Props {
   dayEndMin: number
   sortMode: SortMode
   comment: string
+  commentLoading?: boolean
   isFallback: boolean
   fallbackPreview: boolean
   onToggleFallbackPreview: (fallback: boolean) => void
@@ -65,6 +66,7 @@ export function ResultScreen({
   dayEndMin,
   sortMode,
   comment,
+  commentLoading = false,
   isFallback,
   fallbackPreview,
   onToggleFallbackPreview,
@@ -84,8 +86,12 @@ export function ResultScreen({
     return () => clearTimeout(timer)
   }, [cooldown])
 
-  const displayedComment = fallbackPreview ? FALLBACK_COMMENT : comment
-  const showCalmMascot = fallbackPreview || isFallback
+  const displayedComment = fallbackPreview
+    ? FALLBACK_COMMENT
+    : commentLoading
+      ? '배치 이유를 정리하고 있어요.'
+      : comment
+  const showCalmMascot = fallbackPreview || (!commentLoading && isFallback)
 
   const handleRegenerate = () => {
     if (cooldown > 0) return

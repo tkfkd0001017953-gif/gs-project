@@ -15,6 +15,7 @@ import {
   type TaskV3,
 } from '@/lib/schedule'
 import { scheduleRepository } from '@/lib/storage'
+import { requestAiComment } from '@/lib/ai-comment'
 import { StepIndicator } from './step-indicator'
 import { Toast } from './toast'
 import { InputScreen } from './input-screen'
@@ -25,9 +26,11 @@ export function ScheduleApp() {
   const [state, setState] = useState<AppState>(INITIAL_APP_STATE)
   const [hydrated, setHydrated] = useState(false)
   const [fallbackPreview, setFallbackPreview] = useState(false)
+  const [commentLoading, setCommentLoading] = useState(false)
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null)
   const [savedPulse, setSavedPulse] = useState(0)
   const firstSave = useRef(true)
+  const commentRequestId = useRef(0)
 
   useEffect(() => {
     let active = true
@@ -94,6 +97,26 @@ export function ScheduleApp() {
     })
   }
 
+  const fetchCommentIfNeeded = useCallback(
+    (params: {
+      hash: string
+      dayEndMin: number
+      sortMode: AppState['sortMode']
+      schedule: ScheduleItem[]
+      unscheduled: AppState['unscheduled']
+      tasks: TaskV3[]
+    }) => {
+      const requestId = ++commentRequestId.current
+      setCommentLoading(true)
+      void requestAiComment(params).then((result) => {
+        if (commentRequestId.current !== requestId) return
+        setState((s) => ({ ...s, aiCommentCache: result }))
+        setCommentLoading(false)
+      })
+    },
+    [],
+  )
+
   const generate = () => {
     if (!state.fixedEvents.length && !state.tasks.length) {
       showToast('일정이나 할 일을 1개 이상 입력해주세요.')
@@ -107,16 +130,20 @@ export function ScheduleApp() {
       schedule: built.schedule,
       unscheduled: built.unscheduled,
       lastScreen: 'result',
-      aiCommentCache: cached ?? {
-        hash,
-        comment: buildFallbackComment({
-          schedule: built.schedule,
-          unscheduledCount: built.unscheduled.length,
-          sortMode: built.sortMode,
-        }),
-        source: 'fallback',
-      },
+      aiCommentCache: cached,
     })
+    if (!cached) {
+      fetchCommentIfNeeded({
+        hash,
+        dayEndMin: state.dayEndMin,
+        sortMode: built.sortMode,
+        schedule: built.schedule,
+        unscheduled: built.unscheduled,
+        tasks: state.tasks,
+      })
+    } else {
+      setCommentLoading(false)
+    }
     window.scrollTo({ top: 0 })
   }
 
@@ -132,16 +159,20 @@ export function ScheduleApp() {
       sortMode: built.sortMode,
       schedule: built.schedule,
       unscheduled: built.unscheduled,
-      aiCommentCache: cached ?? {
-        hash,
-        comment: buildFallbackComment({
-          schedule: built.schedule,
-          unscheduledCount: built.unscheduled.length,
-          sortMode: built.sortMode,
-        }),
-        source: 'fallback',
-      },
+      aiCommentCache: cached,
     })
+    if (!cached) {
+      fetchCommentIfNeeded({
+        hash,
+        dayEndMin: state.dayEndMin,
+        sortMode: built.sortMode,
+        schedule: built.schedule,
+        unscheduled: built.unscheduled,
+        tasks: state.tasks,
+      })
+    } else {
+      setCommentLoading(false)
+    }
     showToast('새 순서로 다시 짰어요.')
   }
 
@@ -209,6 +240,7 @@ export function ScheduleApp() {
           dayEndMin={state.dayEndMin}
           sortMode={state.sortMode}
           comment={currentComment}
+          commentLoading={commentLoading}
           isFallback={(state.aiCommentCache?.source ?? 'fallback') === 'fallback'}
           fallbackPreview={fallbackPreview}
           onToggleFallbackPreview={setFallbackPreview}
