@@ -253,14 +253,14 @@ UI 변경 전에 핵심 계산 규칙을 순수 함수로 먼저 완성·검증�
   - 마스코트 이미지 교체 (`public/assets/momonga.webp`, `17KB`)
   - S3 포커스 모드 원형 뽀모도로 타이머 추가 (`components/schedule/pomodoro-timer.tsx`)
   - 모몽가 반말 톤 적용 (UI 전체 문구 + `/api/comment` 시스템 프롬프트)
-- [ ] **추가 디자인 변경 작업 진행** *(컬러 팔레트, 타이포그래피, 카드·버튼 스타일, 레이아웃 여백, 모션 등 사용자 요청 반영)*
+- [x] **추가 디자인 변경 작업 진행** *(먼작귀 파스텔 테마, 투명 누끼 18종+책 읽는 모몽가, 포커스 `[이전]` 버튼, 포커스 전용 모몽가 5종, KST 미니 캘린더 반영 완료 · `27b4720`)*
 - [ ] **상황별 모몽가 포즈 에셋 정리 (선택)**
   - S1(입력) / S2(코멘트·미배치) / S3(집중·휴식·엔딩)별 이미지 분리 시 `public/assets/`에 WebP(`≤50KB`)로 추가
   - 미사용 중복 에셋 정리 검토 (`public/assets/momonga-reading.jpg`, `public/assets/momonga.png`)
 - [ ] **컴포넌트 명칭 & 문서 정합성 업데이트 (선택)**
   - `shih-tzu-mascot.tsx` 파일/컴포넌트명 유지 또는 `momonga-mascot.tsx` 리네이밍
   - 확정된 디자인(모몽가·뽀모도로·말투·최종 컬러)을 `prd.md`, `mvp-plan.md`, `screen-design.md`에 역반영
-- [ ] **디자인 변경분 빌드·타입 검증 & GitHub 푸시** (`npx tsc --noEmit && npm run build`, `git push origin main`)
+- [x] **디자인 변경분 빌드·타입 검증 & GitHub 푸시** (`npx tsc --noEmit && npm run build`, `git push origin main` → `27b4720`)
 
 ### 완료 조건 (DoD)
 - 모든 화면(S1/S2/S3/엔딩)의 모바일(`360×640`)·PC 디자인과 뽀모도로 타이머 UI가 확정되어 있다.
@@ -279,7 +279,7 @@ Phase 6 디자인 작업이 모두 끝난 뒤 배포와 최종 검증을 진행�
   ```bash
   npx next typegen && npx tsc --noEmit && npm run build
   ```
-- [ ] **최종 디자인 반영 후 재빌드 & 번들 검증** (`npm run build`, `.next/static/` 시크릿 노출 0건 재확인)
+- [x] **최종 디자인 반영 후 재빌드 & 번들 검증** (`npm run build` `642ms` PASS, `.next/static/` 시크릿 노출 0건 재확인)
 - [ ] **PRD §9 인수 기준 7개 전수 테스트** *(로직 단언 테스트 통과, 브라우저·실키 최종 확인 대기)*
   - [ ] **1분 컷 & 마스코트 가시성:** 모바일 `360×640` 첫 화면 노출 및 60초 내 `[일정 짜기]` 통과
   - [x] **자정 넘김·예시:** 기본(`02:00`) 방 청소 배치/빨래 미배치, 밤샘(`04:00`) 빨래 배치 *(Phase 1 단언 통과)*
@@ -288,7 +288,7 @@ Phase 6 디자인 작업이 모두 끝난 뒤 배포와 최종 검증을 진행�
   - [ ] **429 / 오프라인 폴백:** 잘못된 키·오프라인·3초 지연 시 3초 이내 전환 *(키 미설정 폴백 단언 통과, 브라우저 확인 대기)*
   - [x] **파싱 오류 복구:** `schedule_navi_mvp_v3` 손상 후 새로고침 시 빈 상태 정상 복구 *(Phase 2 단언 통과)*
   - [x] **문구·복사:** 전 화면 2줄 초과 문구 0건, `[하루 스케줄 내비 결과]` + `새벽` 표기 포함 *(Phase 1 단언 완료 — Phase 6 최종 문구 기준 재확인)*
-- [ ] **GitHub 최종 푸시** (`origin/main` 최신 커밋 동기화 확인)
+- [x] **GitHub 최종 푸시** (`origin/main` 최신 커밋 동기화 확인)
 - [ ] **Vercel 배포:** 환경변수(`GEMINI_API_KEY`, `GEMINI_MODEL`, `ALLOWED_ORIGINS`) 등록 → Preview 및 Production URL 호출 검증
 - [ ] **지인 3~5명 실사용 테스트** (PRD §2.3 성공 지표 측정) 및 결과를 `docs/logs/YYYY-MM-DD-mvp-qa.md`에 기록
 
