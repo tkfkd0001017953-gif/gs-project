@@ -8,10 +8,11 @@
 
 ## 0. 현재 상태 및 전체 로드맵
 
-### 현재 코드베이스 기준선 (`7c5cec2` / `0c8d9f5`)
+### 현재 코드베이스 기준선 (`0d8773b` · 로컬 / `d00a349` · `origin/main`)
 - **스택:** Next.js 16.4.6 (App Router) · React 19 · Tailwind CSS v4 · TypeScript 5.7
-- **완료된 항목:** 3화면 기본 흐름, `localStorage` 자동 저장(`schedule-navi-v1`), PC/모바일 반응형 레이아웃, 커스텀 SVG 시츄 마스코트, PRD §6.5 표준 문구 1차 반영
-- **아직 미구현:** 연장 분(`06:00~새벽 04:00`) 및 야간 마감 프리셋, 고정 일정 클리핑·겹침 차단, `ScheduleRepository` 추상화(`schedule_navi_mvp_v3`), 확정 샘플(3고정/6할일), `[할일]` 전용 `[시간 바꾸기]`, `[전체 지우기]` 인라인 확인, `[결과 복사]` 선택 모달 폴백, Gemini `/api/comment` + 6단계 방어
+- **완료된 항목 (Phase 0~5):** 연장 분(`06:00~새벽 04:00`) 및 야간 마감 프리셋, 고정 일정 클리핑·겹침 차단, `ScheduleRepository` 추상화(`schedule_navi_mvp_v3`), 확정 샘플(3고정/6할일), `[할일]` 전용 `[시간 바꾸기]`, `[전체 지우기]` 인라인 확인, `[결과 복사]` 선택 모달 폴백, Gemini `/api/comment` + 6단계 방어, 따뜻한 라이트 테마, PC/모바일 반응형
+- **1차 디자인 반영 완료 (`0d8773b`):** 먼작귀 모몽가 이미지(`public/assets/momonga.webp`), S3 뽀모도로 타이머(`pomodoro-timer.tsx`), 모몽가 반말 톤(UI 전체 + AI 프롬프트)
+- **현재 단계:** **Phase 6 (추가 디자인 개편 · 폴리시)** 진행 후 → **Phase 7 (통합 QA · Vercel 배포 · 마무리)** 순으로 진행
 
 ### 페이즈 의존성 흐름
 
@@ -24,18 +25,20 @@ flowchart LR
     P3 --> P4
     P1 --> P5["Phase 5\nGemini API 연동\n(6단계 방어)"]
     P4 --> P5
-    P5 --> P6["Phase 6\n통합 QA & Vercel 배포"]
+    P5 --> P6["Phase 6\n추가 디자인 개편\n& 브랜딩 폴리시"]
+    P6 --> P7["Phase 7\n통합 QA & Vercel 배포\n(마무리)"]
 ```
 
-| 페이즈 | 핵심 목표 | 주요 산출물 | 예상 비중 |
+| 페이즈 | 핵심 목표 | 주요 산출물 | 상태 |
 | :--- | :--- | :--- | :---: |
-| **Phase 0** | 정책 의사결정 확정 & 개발/Git 환경 정리 | 결정 기록, `.env.example`, GitHub 원격 푸시 | 작음 |
-| **Phase 1** | 연장 분·클리핑·3모드 정렬·샘플·폴백 로직 완성 | `lib/schedule.ts` (+ 검증 스크립트/테스트) | 중간 |
-| **Phase 2** | `ScheduleRepository` 분리 & 스키마 v3 복구 | `lib/storage/*`, `schedule-app.tsx` 리팩토링 | 작음 |
-| **Phase 3** | S1 입력 화면 고도화 (프리셋·빠른 칩·인라인 초기화) | `input-screen.tsx`, 마스코트 에셋/표정 | 중간 |
-| **Phase 4** | S2/S3 정합성 완성 (전용 수정·쿨다운·250ms 잠금·복사 모달) | `result-screen.tsx`, `time-sheet.tsx`, `focus-screen.tsx` | 중간 |
-| **Phase 5** | Gemini `/api/comment` 및 6단계 무료 한도 방어 | `app/api/comment/route.ts`, API 클라이언트 | 중간 |
-| **Phase 6** | PRD §9 전수 QA, Vercel 배포, 지인 테스트 | 빌드 검증, 배포 URL, `docs/logs/*` QA 로그 | 작음 |
+| **Phase 0** | 정책 의사결정 확정 & 개발/Git 환경 정리 | 결정 기록, `.env.example`, GitHub 첫 푸시 | 완료 *(선택 1건)* |
+| **Phase 1** | 연장 분·클리핑·3모드 정렬·샘플·폴백 로직 완성 | `lib/schedule.ts` (+ 단언 테스트) | 완료 |
+| **Phase 2** | `ScheduleRepository` 분리 & 스키마 v3 복구 | `lib/storage/*`, `schedule-app.tsx` | 완료 |
+| **Phase 3** | S1 입력 화면 고도화 (라이트 테마·프리셋·빠른 칩) | `input-screen.tsx`, `globals.css` | 완료 |
+| **Phase 4** | S2/S3 정합성 완성 (전용 수정·쿨다운·복사 모달·250ms 잠금) | `result-screen.tsx`, `time-sheet.tsx`, `focus-screen.tsx` | 완료 |
+| **Phase 5** | Gemini `/api/comment` 및 6단계 무료 한도 방어 | `app/api/comment/route.ts`, `lib/ai-comment.ts` | 완료 |
+| **Phase 6** | **추가 디자인 개편 & 모몽가 브랜딩 폴리시 (배포 전 선행)** | `public/assets/*`, UI/스타일 개편, 문서 정합성 | **진행 예정** |
+| **Phase 7** | PRD §9 전수 QA, Vercel 배포, 지인 테스트 (마무리) | 빌드 검증, 배포 URL, `docs/logs/*` QA 로그 | 대기 중 |
 
 ---
 
@@ -241,21 +244,51 @@ UI 변경 전에 핵심 계산 규칙을 순수 함수로 먼저 완성·검증�
 
 ---
 
-## Phase 6. 통합 QA, Vercel 배포 & 지인 테스트
+## Phase 6. 추가 디자인 개편 & 브랜딩 폴리시 (배포 전 선행)
+
+배포·최종 QA에 들어가기 전에 화면 디자인과 캐릭터 브랜딩을 먼저 확정합니다.
 
 ### 작업 체크리스트
-- [x] 정적 검증 및 프로덕션 빌드 통과 (`logs/2026-12-29-mvp-qa.md`)
+- [x] **1차 모몽가 전환 & 뽀모도로 타이머 반영 (`0d8773b`)**
+  - 마스코트 이미지 교체 (`public/assets/momonga.webp`, `17KB`)
+  - S3 포커스 모드 원형 뽀모도로 타이머 추가 (`components/schedule/pomodoro-timer.tsx`)
+  - 모몽가 반말 톤 적용 (UI 전체 문구 + `/api/comment` 시스템 프롬프트)
+- [ ] **추가 디자인 변경 작업 진행** *(컬러 팔레트, 타이포그래피, 카드·버튼 스타일, 레이아웃 여백, 모션 등 사용자 요청 반영)*
+- [ ] **상황별 모몽가 포즈 에셋 정리 (선택)**
+  - S1(입력) / S2(코멘트·미배치) / S3(집중·휴식·엔딩)별 이미지 분리 시 `public/assets/`에 WebP(`≤50KB`)로 추가
+  - 미사용 중복 에셋 정리 검토 (`public/assets/momonga-reading.jpg`, `public/assets/momonga.png`)
+- [ ] **컴포넌트 명칭 & 문서 정합성 업데이트 (선택)**
+  - `shih-tzu-mascot.tsx` 파일/컴포넌트명 유지 또는 `momonga-mascot.tsx` 리네이밍
+  - 확정된 디자인(모몽가·뽀모도로·말투·최종 컬러)을 `prd.md`, `mvp-plan.md`, `screen-design.md`에 역반영
+- [ ] **디자인 변경분 빌드·타입 검증 & GitHub 푸시** (`npx tsc --noEmit && npm run build`, `git push origin main`)
+
+### 완료 조건 (DoD)
+- 모든 화면(S1/S2/S3/엔딩)의 모바일(`360×640`)·PC 디자인과 뽀모도로 타이머 UI가 확정되어 있다.
+- 디자인 변경 완료 후 `npx tsc --noEmit` 및 `npm run build` 오류 0건, 최신 커밋이 `origin/main`에 푸시되어 있다.
+
+**권장 커밋:** `feat(design): complete Momonga visual polish and sync design docs`
+
+---
+
+## Phase 7. 통합 QA, Vercel 배포 & 지인 테스트 (마무리)
+
+Phase 6 디자인 작업이 모두 끝난 뒤 배포와 최종 검증을 진행합니다.
+
+### 작업 체크리스트
+- [x] Phase 0~5 기준 정적 검증 및 프로덕션 빌드 통과 (`logs/2026-12-29-mvp-qa.md`)
   ```bash
   npx next typegen && npx tsc --noEmit && npm run build
   ```
+- [ ] **최종 디자인 반영 후 재빌드 & 번들 검증** (`npm run build`, `.next/static/` 시크릿 노출 0건 재확인)
 - [ ] **PRD §9 인수 기준 7개 전수 테스트** *(로직 단언 테스트 통과, 브라우저·실키 최종 확인 대기)*
-  - [ ] **1분 컷 & 시츄 가시성:** 모바일 `360×640` 첫 화면 노출 및 60초 내 `[일정 짜기]` 통과
+  - [ ] **1분 컷 & 마스코트 가시성:** 모바일 `360×640` 첫 화면 노출 및 60초 내 `[일정 짜기]` 통과
   - [x] **자정 넘김·예시:** 기본(`02:00`) 방 청소 배치/빨래 미배치, 밤샘(`04:00`) 빨래 배치 *(Phase 1 단언 통과)*
   - [x] **유효성·충돌:** 빈 값·역전·고정 겹침 차단, `06:00~09:00` 표시, `[시간 바꾸기]` 할 일 전용 및 비중복 *(Phase 1·3·4 반영 및 단언 통과)*
   - [x] **토큰 방어:** S1↔S2 왕복·F5 중복 호출 0건, 압축 `lines`, `maxOutputTokens: 150` *(Phase 5 구현 및 단언 통과)*
   - [ ] **429 / 오프라인 폴백:** 잘못된 키·오프라인·3초 지연 시 3초 이내 전환 *(키 미설정 폴백 단언 통과, 브라우저 확인 대기)*
   - [x] **파싱 오류 복구:** `schedule_navi_mvp_v3` 손상 후 새로고침 시 빈 상태 정상 복구 *(Phase 2 단언 통과)*
-  - [x] **문구·복사:** 전 화면 2줄 초과 문구 0건, `[하루 스케줄 내비 결과]` + `새벽` 표기 포함 *(Phase 1 단언 및 카피 반영 완료)*
+  - [x] **문구·복사:** 전 화면 2줄 초과 문구 0건, `[하루 스케줄 내비 결과]` + `새벽` 표기 포함 *(Phase 1 단언 완료 — Phase 6 최종 문구 기준 재확인)*
+- [ ] **GitHub 최종 푸시** (`origin/main` 최신 커밋 동기화 확인)
 - [ ] **Vercel 배포:** 환경변수(`GEMINI_API_KEY`, `GEMINI_MODEL`, `ALLOWED_ORIGINS`) 등록 → Preview 및 Production URL 호출 검증
 - [ ] **지인 3~5명 실사용 테스트** (PRD §2.3 성공 지표 측정) 및 결과를 `docs/logs/YYYY-MM-DD-mvp-qa.md`에 기록
 

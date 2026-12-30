@@ -16,12 +16,14 @@ import {
   formatDayEndLabel,
   formatDueDate,
   formatDuration,
+  formatShortDateLabel,
   formatTimeRange,
   hasFixedOverlap,
   priorityToLabel,
   timeOptions,
   toTimeLabel,
   uid,
+  type DayRecord,
   type FixedEventV3,
   type Priority,
   type TaskDeadline,
@@ -29,6 +31,7 @@ import {
 } from '@/lib/schedule'
 import { ScreenFooter, ScreenHeader } from './screen-layout'
 import { ShihTzuMascot } from './shih-tzu-mascot'
+import { MiniCalendar } from './mini-calendar'
 
 const FIELD =
   'h-11 rounded-xl bg-secondary px-3 text-sm text-foreground placeholder:text-muted-foreground ring-1 ring-input outline-none transition focus:ring-2 focus:ring-ring'
@@ -41,6 +44,10 @@ function blockImeEnter(e: KeyboardEvent<HTMLInputElement>) {
 }
 
 interface Props {
+  todayKey: string
+  selectedDate: string
+  plansByDate: Record<string, DayRecord>
+  onSelectDate: (dateKey: string) => void
   fixedEvents: FixedEventV3[]
   tasks: TaskV3[]
   dayEndMin: number
@@ -54,6 +61,10 @@ interface Props {
 }
 
 export function InputScreen({
+  todayKey,
+  selectedDate,
+  plansByDate,
+  onSelectDate,
   fixedEvents,
   tasks,
   dayEndMin,
@@ -137,8 +148,8 @@ export function InputScreen({
           aria-label="시츄 환영 배너"
           className="flex items-center gap-3.5 rounded-2xl bg-card p-3.5 ring-1 ring-border shadow-xs sm:gap-4 sm:p-4 lg:gap-5 lg:rounded-3xl lg:p-5"
         >
-          <div className="flex size-[88px] shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white ring-1 ring-primary/20 sm:size-24 lg:size-[104px]">
-            <ShihTzuMascot mood="wave" className="size-full p-1" label="일정 정리를 도와주는 모몽가" />
+          <div className="flex size-28 shrink-0 items-center justify-center sm:size-32 lg:size-36">
+            <ShihTzuMascot mood="input" className="size-full" label="별 안경을 쓴 모몽가" />
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <div className="flex flex-col gap-0.5">
@@ -160,6 +171,13 @@ export function InputScreen({
           </div>
         </section>
 
+        <MiniCalendar
+          todayKey={todayKey}
+          selectedDate={selectedDate}
+          plansByDate={plansByDate}
+          onSelectDate={onSelectDate}
+        />
+
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
           <FixedSection fixedEvents={fixedEvents} onChange={onChangeFixed} onToast={onToast} />
           <TaskSection tasks={tasks} onChange={onChangeTasks} onToast={onToast} />
@@ -173,12 +191,13 @@ export function InputScreen({
           <p className="hidden text-sm text-muted-foreground lg:block">
             {hasAnyItem ? (
               <>
-                고정 일정 <span className="font-mono font-medium text-foreground">{fixedEvents.length}</span>개 · 할 일{' '}
+                <span className="font-mono font-semibold text-primary">{formatShortDateLabel(selectedDate)}</span> · 고정 일정{' '}
+                <span className="font-mono font-medium text-foreground">{fixedEvents.length}</span>개 · 할 일{' '}
                 <span className="font-mono font-medium text-foreground">{tasks.length}</span>개 · 마감{' '}
                 <span className="font-mono font-medium text-foreground">{formatDayEndLabel(dayEndMin)}</span>
               </>
             ) : (
-              '고정 시간표나 할 일을 추가하거나 [예시 채우기]로 바로 확인해보세요.'
+              `${formatShortDateLabel(selectedDate)} · 고정 시간표나 할 일을 추가하거나 [예시 채우기]로 바로 확인해보세요.`
             )}
           </p>
           <button

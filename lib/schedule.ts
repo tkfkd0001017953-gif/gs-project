@@ -62,9 +62,20 @@ export interface AiCommentCache {
   source: 'gemini' | 'fallback'
 }
 
+export interface DayRecord {
+  fixedEvents: FixedEventV3[]
+  tasks: TaskV3[]
+  dayEndMin: number
+  sortMode: SortMode
+  schedule: ScheduleItem[]
+  unscheduled: UnscheduledTask[]
+  aiCommentCache: AiCommentCache | null
+}
+
 export interface AppState {
   version: 3
   lastScreen: Screen
+  selectedDate?: string // YYYY-MM-DD (Asia/Seoul)
   dayEndMin: number
   sortMode: SortMode
   fixedEvents: FixedEventV3[]
@@ -72,6 +83,7 @@ export interface AppState {
   schedule: ScheduleItem[]
   unscheduled: UnscheduledTask[]
   aiCommentCache: AiCommentCache | null
+  plansByDate?: Record<string, DayRecord>
 }
 
 export const INITIAL_APP_STATE: AppState = {
@@ -158,6 +170,46 @@ export function dateInputValue(date: Date) {
 export function formatDueDate(value: string) {
   const [, m, d] = value.split('-').map(Number)
   return `${m}/${d}까지`
+}
+
+/** 한국 표준시(Asia/Seoul) 기준 오늘 날짜 키 ("YYYY-MM-DD") */
+export function kstTodayKey(now: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now)
+  const y = parts.find((p) => p.type === 'year')?.value ?? '2026'
+  const m = parts.find((p) => p.type === 'month')?.value ?? '01'
+  const d = parts.find((p) => p.type === 'day')?.value ?? '01'
+  return `${y}-${m}-${d}`
+}
+
+const WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토']
+
+export function parseDateKey(dateKey: string): { year: number; month: number; day: number } {
+  const [y, m, d] = dateKey.split('-').map(Number)
+  return {
+    year: Number.isFinite(y) ? y : 2026,
+    month: Number.isFinite(m) ? m : 1,
+    day: Number.isFinite(d) ? d : 1,
+  }
+}
+
+export function makeDateKey(year: number, month: number, day: number): string {
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+}
+
+export function formatKoreanDateLabel(dateKey: string): string {
+  const { year, month, day } = parseDateKey(dateKey)
+  const weekday = WEEKDAYS_KO[new Date(Date.UTC(year, month - 1, day)).getUTCDay()]
+  return `${month}월 ${day}일 (${weekday})`
+}
+
+export function formatShortDateLabel(dateKey: string): string {
+  const { month, day } = parseDateKey(dateKey)
+  return `${month}.${day}`
 }
 
 /** 24시간 내 HH:MM 문자열 (24:00 이상은 00:00부터 순환) */

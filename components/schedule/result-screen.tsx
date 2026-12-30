@@ -7,6 +7,7 @@ import {
   DAY_START,
   FALLBACK_COMMENT,
   formatDuration,
+  formatKoreanDateLabel,
   formatTimeRange,
   hasScheduleOverlap,
   scheduleToText,
@@ -26,6 +27,7 @@ interface Props {
   schedule: ScheduleItem[]
   unscheduled: UnscheduledTask[]
   dayEndMin: number
+  selectedDate: string
   sortMode: SortMode
   comment: string
   commentLoading?: boolean
@@ -64,6 +66,7 @@ export function ResultScreen({
   schedule,
   unscheduled,
   dayEndMin,
+  selectedDate,
   sortMode,
   comment,
   commentLoading = false,
@@ -125,7 +128,7 @@ export function ResultScreen({
   return (
     <>
       <ScreenHeader
-        title="내일의 시간표"
+        title={`${formatKoreanDateLabel(selectedDate)} 시간표`}
         actions={
           <>
             <button
@@ -261,12 +264,12 @@ function CommentCard({
           </div>
         )}
       </div>
-      <div className="flex items-start gap-3">
-        <div className="size-10 shrink-0 overflow-hidden rounded-full bg-white ring-1 ring-primary/25">
+      <div className="flex items-center gap-3">
+        <div className="size-16 shrink-0">
           <ShihTzuMascot
-            mood={showCalmMascot ? 'lying' : 'wave'}
-            className="size-full p-0.5"
-            label="코멘트를 전하는 모몽가"
+            mood={showCalmMascot ? 'fallback' : 'comment'}
+            className="size-full"
+            label={showCalmMascot ? '복슬복슬한 모몽가' : '반갑게 손 흔드는 하치와레'}
           />
         </div>
         <p key={comment} className="text-[15px] leading-relaxed text-pretty animate-in fade-in duration-300">
@@ -292,8 +295,8 @@ function UnscheduledSection({
       className={cn('flex-col gap-2.5 rounded-2xl bg-card/70 p-4 ring-1 ring-dashed ring-input', className)}
     >
       <div className="flex items-center gap-2.5">
-        <div className="size-10 shrink-0 overflow-hidden rounded-full bg-white ring-1 ring-border">
-          <ShihTzuMascot mood="lying" className="size-full p-0.5" label="엎드려 쉬는 모몽가" />
+        <div className="size-14 shrink-0">
+          <ShihTzuMascot mood="unscheduled" className="size-full" label="땀 흘리며 걱정하는 치이카와" />
         </div>
         <div className="flex flex-col gap-0.5">
           <h3 id={id} className="text-sm font-semibold">오늘 못 넣은 일</h3>

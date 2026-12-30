@@ -7,8 +7,11 @@ import {
   buildFallbackComment,
   buildPlanHash,
   buildSchedule,
+  formatShortDateLabel,
+  kstTodayKey,
   nextSortMode,
   type AppState,
+  type DayRecord,
   type FixedEventV3,
   type ScheduleItem,
   type Screen,
@@ -22,8 +25,33 @@ import { InputScreen } from './input-screen'
 import { ResultScreen } from './result-screen'
 import { FocusScreen } from './focus-screen'
 
+function extractDayRecord(state: AppState): DayRecord {
+  return {
+    fixedEvents: state.fixedEvents,
+    tasks: state.tasks,
+    dayEndMin: state.dayEndMin,
+    sortMode: state.sortMode,
+    schedule: state.schedule,
+    unscheduled: state.unscheduled,
+    aiCommentCache: state.aiCommentCache,
+  }
+}
+
+function emptyDayRecord(dayEndMin: number = DEFAULT_DAY_END): DayRecord {
+  return {
+    fixedEvents: [],
+    tasks: [],
+    dayEndMin,
+    sortMode: 0,
+    schedule: [],
+    unscheduled: [],
+    aiCommentCache: null,
+  }
+}
+
 export function ScheduleApp() {
   const [state, setState] = useState<AppState>(INITIAL_APP_STATE)
+  const [todayKey, setTodayKey] = useState<string>(() => kstTodayKey())
   const [hydrated, setHydrated] = useState(false)
   const [fallbackPreview, setFallbackPreview] = useState(false)
   const [commentLoading, setCommentLoading] = useState(false)
@@ -32,11 +60,26 @@ export function ScheduleApp() {
   const firstSave = useRef(true)
   const commentRequestId = useRef(0)
 
+  const selectedDate = state.selectedDate ?? todayKey
+
   useEffect(() => {
     let active = true
+    const currentKstToday = kstTodayKey()
+    setTodayKey(currentKstToday)
+
     void scheduleRepository.load().then((loaded) => {
       if (!active) return
-      setState(loaded)
+      const initialDate = loaded.selectedDate ?? currentKstToday
+      const existingMap = loaded.plansByDate ?? {}
+      const plansByDate: Record<string, DayRecord> = {
+        ...existingMap,
+        [initialDate]: existingMap[initialDate] ?? extractDayRecord(loaded),
+      }
+      setState({
+        ...loaded,
+        selectedDate: initialDate,
+        plansByDate,
+      })
       setHydrated(true)
     })
     return () => {
@@ -58,12 +101,56 @@ export function ScheduleApp() {
     setToast({ id: Date.now(), message })
   }, [])
 
-  const update = useCallback((patch: Partial<AppState>) => {
-    setState((s) => ({ ...s, ...patch }))
+  /** Update active day fields AND keep plansByDate[selectedDate] synced */
+  const updateDay = useCallback((patch: Partial<DayRecord> & { lastScreen?: Screen }) => {
+    setState((s) => {
+      const dateKey = s.selectedDate ?? kstTodayKey()
+      const next: AppState = { ...s, ...patch }
+      return {
+        ...next,
+        selectedDate: dateKey,
+        plansByDate: {
+          ...(s.plansByDate ?? {}),
+          [dateKey]: extractDayRecord(next),
+        },
+      }
+    })
   }, [])
 
+  const handleSelectDate = useCallback(
+    (nextDate: string) => {
+      setState((s) => {
+        const currentDate = s.selectedDate ?? kstTodayKey()
+        if (currentDate === nextDate) return s
+        const updatedMap: Record<string, DayRecord> = {
+          ...(s.plansByDate ?? {}),
+          [currentDate]: extractDayRecord(s),
+        }
+        const target = updatedMap[nextDate] ?? emptyDayRecord(s.dayEndMin || DEFAULT_DAY_END)
+        return {
+          ...s,
+          selectedDate: nextDate,
+          lastScreen: 'input',
+          fixedEvents: target.fixedEvents,
+          tasks: target.tasks,
+          dayEndMin: target.dayEndMin,
+          sortMode: target.sortMode,
+          schedule: target.schedule,
+          unscheduled: target.unscheduled,
+          aiCommentCache: target.aiCommentCache,
+          plansByDate: {
+            ...updatedMap,
+            [nextDate]: target,
+          },
+        }
+      })
+      showToast(`${formatShortDateLabel(nextDate)} 일정 열었다!`)
+    },
+    [showToast],
+  )
+
   const goTo = (lastScreen: Screen) => {
-    update({ lastScreen })
+    updateDay({ lastScreen })
     window.scrollTo({ top: 0 })
   }
 
@@ -73,32 +160,25 @@ export function ScheduleApp() {
   }, [state.schedule])
 
   const handleChangeFixed = (fixedEvents: FixedEventV3[]) => {
-    update({ fixedEvents })
+    updateDay({ fixedEvents })
   }
 
   const handleChangeTasks = (tasks: TaskV3[]) => {
-    update({ tasks })
+    updateDay({ tasks })
   }
 
   const handleChangeDayEndMin = (dayEndMin: number) => {
-    update({ dayEndMin })
+    updateDay({ dayEndMin })
   }
 
   const handleClearAll = () => {
-    void scheduleRepository.clear()
-    setState({
-      ...INITIAL_APP_STATE,
-      dayEndMin: state.dayEndMin || DEFAULT_DAY_END,
-      fixedEvents: [],
-      tasks: [],
-      schedule: [],
-      unscheduled: [],
-      aiCommentCache: null,
-    })
+    const cleared = emptyDayRecord(state.dayEndMin || DEFAULT_DAY_END)
+    updateDay({ ...cleared, lastScreen: 'input' })
   }
 
   const fetchCommentIfNeeded = useCallback(
     (params: {
+      targetDate: string
       hash: string
       dayEndMin: number
       sortMode: AppState['sortMode']
@@ -110,7 +190,19 @@ export function ScheduleApp() {
       setCommentLoading(true)
       void requestAiComment(params).then((result) => {
         if (commentRequestId.current !== requestId) return
-        setState((s) => ({ ...s, aiCommentCache: result }))
+        setState((s) => {
+          const prevRecord = s.plansByDate?.[params.targetDate] ?? extractDayRecord(s)
+          const updatedRecord: DayRecord = { ...prevRecord, aiCommentCache: result }
+          const isCurrent = (s.selectedDate ?? kstTodayKey()) === params.targetDate
+          return {
+            ...s,
+            aiCommentCache: isCurrent ? result : s.aiCommentCache,
+            plansByDate: {
+              ...(s.plansByDate ?? {}),
+              [params.targetDate]: updatedRecord,
+            },
+          }
+        })
         setCommentLoading(false)
       })
     },
@@ -125,7 +217,7 @@ export function ScheduleApp() {
     const built = buildSchedule(state.fixedEvents, state.tasks, 0, state.dayEndMin)
     const hash = buildPlanHash(state.dayEndMin, built.sortMode, built.schedule, built.unscheduled)
     const cached = state.aiCommentCache?.hash === hash ? state.aiCommentCache : null
-    update({
+    updateDay({
       sortMode: built.sortMode,
       schedule: built.schedule,
       unscheduled: built.unscheduled,
@@ -134,6 +226,7 @@ export function ScheduleApp() {
     })
     if (!cached) {
       fetchCommentIfNeeded({
+        targetDate: selectedDate,
         hash,
         dayEndMin: state.dayEndMin,
         sortMode: built.sortMode,
@@ -155,7 +248,7 @@ export function ScheduleApp() {
     })
     const hash = buildPlanHash(state.dayEndMin, built.sortMode, built.schedule, built.unscheduled)
     const cached = state.aiCommentCache?.hash === hash ? state.aiCommentCache : null
-    update({
+    updateDay({
       sortMode: built.sortMode,
       schedule: built.schedule,
       unscheduled: built.unscheduled,
@@ -163,6 +256,7 @@ export function ScheduleApp() {
     })
     if (!cached) {
       fetchCommentIfNeeded({
+        targetDate: selectedDate,
         hash,
         dayEndMin: state.dayEndMin,
         sortMode: built.sortMode,
@@ -177,31 +271,57 @@ export function ScheduleApp() {
   }
 
   const handleChangeSchedule = (schedule: ScheduleItem[]) => {
-    update({ schedule })
+    updateDay({ schedule })
+  }
+
+  const handlePrevFocus = () => {
+    setState((s) => {
+      const idx = s.schedule.findIndex((item) => !item.done)
+      const prevIdx = idx === -1 ? s.schedule.length - 1 : idx - 1
+      if (prevIdx < 0) return s
+      const nextSchedule = [...s.schedule]
+      nextSchedule[prevIdx] = { ...nextSchedule[prevIdx], done: false }
+      const dateKey = s.selectedDate ?? kstTodayKey()
+      const nextState: AppState = { ...s, schedule: nextSchedule }
+      return {
+        ...nextState,
+        plansByDate: {
+          ...(s.plansByDate ?? {}),
+          [dateKey]: extractDayRecord(nextState),
+        },
+      }
+    })
   }
 
   const handleCompleteFocus = () => {
     setState((s) => {
       const idx = s.schedule.findIndex((item) => !item.done)
       if (idx === -1) return s
-      const next = [...s.schedule]
-      next[idx] = { ...next[idx], done: true }
-      return { ...s, schedule: next }
+      const nextSchedule = [...s.schedule]
+      nextSchedule[idx] = { ...nextSchedule[idx], done: true }
+      const dateKey = s.selectedDate ?? kstTodayKey()
+      const nextState: AppState = { ...s, schedule: nextSchedule }
+      return {
+        ...nextState,
+        plansByDate: {
+          ...(s.plansByDate ?? {}),
+          [dateKey]: extractDayRecord(nextState),
+        },
+      }
     })
   }
 
   const handleRestart = () => {
-    // PRD §4 / §5.3: S3-엔딩 [처음으로 돌아가기] 시 done만 초기화, 입력 데이터 유지
-    setState((s) => ({
-      ...s,
+    // S3-엔딩 [처음으로 돌아가기] 시 done만 초기화, 입력 데이터 유지
+    updateDay({
       lastScreen: 'input',
-      schedule: s.schedule.map((item) => ({ ...item, done: false })),
-    }))
+      schedule: state.schedule.map((item) => ({ ...item, done: false })),
+    })
     window.scrollTo({ top: 0 })
   }
 
   const startFocus = () => {
-    update({ lastScreen: 'focus' })
+    updateDay({ lastScreen: 'focus' })
     window.scrollTo({ top: 0 })
   }
 
@@ -213,6 +333,14 @@ export function ScheduleApp() {
       sortMode: state.sortMode,
     })
 
+  const plansByDate = useMemo<Record<string, DayRecord>>(
+    () => ({
+      ...(state.plansByDate ?? {}),
+      [selectedDate]: extractDayRecord(state),
+    }),
+    [state, selectedDate],
+  )
+
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[460px] flex-col bg-background sm:max-w-2xl lg:max-w-5xl xl:max-w-6xl">
       <StepIndicator current={state.lastScreen} />
@@ -222,6 +350,10 @@ export function ScheduleApp() {
         </div>
       ) : state.lastScreen === 'input' ? (
         <InputScreen
+          todayKey={todayKey}
+          selectedDate={selectedDate}
+          plansByDate={plansByDate}
+          onSelectDate={handleSelectDate}
           fixedEvents={state.fixedEvents}
           tasks={state.tasks}
           dayEndMin={state.dayEndMin}
@@ -238,6 +370,7 @@ export function ScheduleApp() {
           schedule={state.schedule}
           unscheduled={state.unscheduled}
           dayEndMin={state.dayEndMin}
+          selectedDate={selectedDate}
           sortMode={state.sortMode}
           comment={currentComment}
           commentLoading={commentLoading}
@@ -253,13 +386,19 @@ export function ScheduleApp() {
       ) : state.lastScreen === 'focus' && state.schedule.length > 0 ? (
         <FocusScreen
           items={state.schedule}
+          selectedDate={selectedDate}
           index={focusIndex}
+          onPrev={handlePrevFocus}
           onComplete={handleCompleteFocus}
           onShowPlan={() => goTo('result')}
           onRestart={handleRestart}
         />
       ) : (
         <InputScreen
+          todayKey={todayKey}
+          selectedDate={selectedDate}
+          plansByDate={plansByDate}
+          onSelectDate={handleSelectDate}
           fixedEvents={state.fixedEvents}
           tasks={state.tasks}
           dayEndMin={state.dayEndMin}

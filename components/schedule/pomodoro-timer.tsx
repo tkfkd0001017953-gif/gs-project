@@ -147,7 +147,7 @@ export function PomodoroTimer({ taskKey, taskDurationMin, onStateChange }: Props
               strokeDashoffset={dashOffset}
               className={cn(
                 'transition-[stroke-dashoffset] duration-700 ease-linear',
-                phase === 'break' ? 'stroke-[#8b7355]' : 'stroke-primary',
+                phase === 'break' ? 'stroke-blush' : 'stroke-primary',
               )}
             />
           </svg>

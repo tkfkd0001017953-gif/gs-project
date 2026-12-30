@@ -114,6 +114,8 @@ export function isValidAppState(value: unknown): value is AppState {
   if (!Array.isArray(value.schedule) || !value.schedule.every(isValidScheduleItem)) return false
   if (!Array.isArray(value.unscheduled) || !value.unscheduled.every(isValidUnscheduledTask)) return false
   if (value.aiCommentCache !== undefined && !isValidAiCommentCache(value.aiCommentCache)) return false
+  if (value.selectedDate !== undefined && typeof value.selectedDate !== 'string') return false
+  if (value.plansByDate !== undefined && !isRecord(value.plansByDate)) return false
   return true
 }
 

@@ -1,22 +1,24 @@
 'use client'
 
 import { useCallback, useState } from 'react'
-import { CalendarDays, Check } from 'lucide-react'
+import { CalendarDays, Check, ChevronLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { formatDuration, formatTimeRange, type ScheduleItem } from '@/lib/schedule'
+import { formatDuration, formatShortDateLabel, formatTimeRange, type ScheduleItem } from '@/lib/schedule'
 import { HeaderButton, ScreenFooter, ScreenHeader } from './screen-layout'
 import { ShihTzuMascot } from './shih-tzu-mascot'
 import { PomodoroTimer, type TimerPhase } from './pomodoro-timer'
 
 interface Props {
   items: ScheduleItem[]
+  selectedDate: string
   index: number
+  onPrev: () => void
   onComplete: () => void
   onShowPlan: () => void
   onRestart: () => void
 }
 
-export function FocusScreen({ items, index, onComplete, onShowPlan, onRestart }: Props) {
+export function FocusScreen({ items, selectedDate, index, onPrev, onComplete, onShowPlan, onRestart }: Props) {
   const [leaving, setLeaving] = useState(false)
   const [timerState, setTimerState] = useState<{ running: boolean; phase: TimerPhase }>({
     running: false,
@@ -41,13 +43,22 @@ export function FocusScreen({ items, index, onComplete, onShowPlan, onRestart }:
     }, 250)
   }
 
+  const goPrev = () => {
+    if (leaving || index <= 0) return
+    onPrev()
+  }
+
   const companionMood =
-    timerState.phase === 'break' ? 'lying' : timerState.running ? 'sit' : 'wave'
+    timerState.phase === 'break'
+      ? 'focus-break'
+      : timerState.running
+        ? 'focus-running'
+        : 'focus-ready'
 
   return (
     <>
       <ScreenHeader
-        title="포커스 모드"
+        title={`포커스 모드 · ${formatShortDateLabel(selectedDate)}`}
         actions={
           <HeaderButton onClick={onShowPlan}>
             <CalendarDays className="size-3.5" aria-hidden="true" />
@@ -109,16 +120,17 @@ export function FocusScreen({ items, index, onComplete, onShowPlan, onRestart }:
                 </div>
                 <p className="text-xs text-muted-foreground">어서 이 일정부터 끝내지 못해!</p>
               </div>
-              <div className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white ring-1 ring-primary/20 sm:size-28">
+              <div className="flex size-32 shrink-0 items-center justify-center sm:size-40">
                 <ShihTzuMascot
                   mood={companionMood}
-                  className="size-full p-1"
+                  seedKey={`${current.id}-${index}-${timerState.phase}-${timerState.running ? 'run' : 'idle'}`}
+                  className="size-full"
                   label={
                     timerState.phase === 'break'
-                      ? '엎드려 쉬는 모몽가'
+                      ? '쉬고 있는 모몽가'
                       : timerState.running
-                        ? '열심히 집중하는 모몽가'
-                        : '일정을 준비하는 모몽가'
+                        ? '집중하는 너를 지켜보는 모몽가'
+                        : '시작을 기다리는 모몽가'
                   }
                 />
               </div>
@@ -147,23 +159,46 @@ export function FocusScreen({ items, index, onComplete, onShowPlan, onRestart }:
 
       <ScreenFooter className="lg:mx-auto lg:w-full lg:max-w-2xl">
         {finished ? (
-          <button
-            type="button"
-            onClick={onRestart}
-            className="h-14 w-full rounded-2xl bg-secondary text-base font-semibold ring-1 ring-border transition hover:bg-muted lg:mx-auto lg:block lg:w-auto lg:min-w-60 lg:px-10"
-          >
-            처음으로 돌아가기
-          </button>
+          <div className="flex gap-2.5 lg:justify-center">
+            {total > 0 && (
+              <button
+                type="button"
+                onClick={goPrev}
+                className="inline-flex h-14 shrink-0 items-center justify-center gap-1 rounded-2xl bg-secondary px-5 text-sm font-semibold text-foreground ring-1 ring-border transition hover:bg-muted"
+              >
+                <ChevronLeft className="size-4" aria-hidden="true" />
+                이전
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onRestart}
+              className="h-14 flex-1 rounded-2xl bg-primary text-base font-semibold text-primary-foreground shadow-sm transition hover:brightness-95 lg:flex-none lg:min-w-56 lg:px-10"
+            >
+              처음으로 돌아가기
+            </button>
+          </div>
         ) : (
-          <button
-            type="button"
-            onClick={complete}
-            disabled={leaving}
-            className="inline-flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-semibold text-primary-foreground shadow-sm transition hover:brightness-95 active:scale-[0.99] disabled:opacity-70 lg:mx-auto lg:flex lg:w-auto lg:min-w-64 lg:px-12"
-          >
-            <Check className="size-5" aria-hidden="true" />
-            완료
-          </button>
+          <div className="flex gap-2.5 lg:justify-center">
+            <button
+              type="button"
+              onClick={goPrev}
+              disabled={leaving || index <= 0}
+              className="inline-flex h-16 shrink-0 items-center justify-center gap-1 rounded-2xl bg-secondary px-5 text-base font-semibold text-foreground ring-1 ring-border transition hover:bg-muted disabled:opacity-40"
+            >
+              <ChevronLeft className="size-5" aria-hidden="true" />
+              이전
+            </button>
+            <button
+              type="button"
+              onClick={complete}
+              disabled={leaving}
+              className="inline-flex h-16 flex-1 items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-semibold text-primary-foreground shadow-sm transition hover:brightness-95 active:scale-[0.99] disabled:opacity-70 lg:flex-none lg:min-w-60 lg:px-12"
+            >
+              <Check className="size-5" aria-hidden="true" />
+              완료
+            </button>
+          </div>
         )}
       </ScreenFooter>
     </>
@@ -173,8 +208,8 @@ export function FocusScreen({ items, index, onComplete, onShowPlan, onRestart }:
 function FinishedState() {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center animate-in fade-in zoom-in-95 duration-700">
-      <div className="relative flex size-36 items-center justify-center overflow-hidden rounded-full bg-white p-2 ring-1 ring-primary/30 shadow-[0_12px_48px_-14px] shadow-primary/40">
-        <ShihTzuMascot mood="happy" className="size-full" label="일정 완료를 축하하는 모몽가" />
+      <div className="relative flex size-48 items-center justify-center sm:size-56">
+        <ShihTzuMascot mood="happy" className="size-full" label="완료 축하하는 마법소녀 치이카와" />
       </div>
       <div className="flex flex-col gap-1.5">
         <p className="text-xl font-bold text-balance lg:text-2xl">진짜 다 했네? 칭찬은 딱 한 번만 해준다!</p>

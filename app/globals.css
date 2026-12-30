@@ -28,6 +28,7 @@
   --color-background: var(--background);
   --color-fixed: var(--fixed);
   --color-fixed-foreground: var(--fixed-foreground);
+  --color-blush: var(--blush);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -36,35 +37,39 @@
   --radius-3xl: calc(var(--radius) * 2.2);
 }
 
-/* Warm cozy light palette (PRD v0.3): cream-beige + muted taupe for fixed blocks + warm amber for auto tasks */
+/* Chiikawa Friends pastel theme: strawberry-milk + butter cream + soft sky blue + warm ink */
 :root {
   color-scheme: light;
-  --radius: 0.875rem;
+  --radius: 1rem;
 
-  --background: #faf6ef;
-  --foreground: #2c241d;
-  --card: #fffdf8;
-  --card-foreground: #2c241d;
-  --popover: #fffdf8;
-  --popover-foreground: #2c241d;
+  --background: #fdf8f9;
+  --foreground: #2e262b;
+  --card: #ffffff;
+  --card-foreground: #2e262b;
+  --popover: #ffffff;
+  --popover-foreground: #2e262b;
 
-  --primary: #d9822b;
-  --primary-foreground: #fffdf8;
+  --primary: #dd7796;
+  --primary-foreground: #ffffff;
 
-  --secondary: #f2ebe0;
-  --secondary-foreground: #2c241d;
-  --muted: #ebe3d5;
-  --muted-foreground: #756859;
-  --accent: #f2ebe0;
-  --accent-foreground: #2c241d;
+  --secondary: #f9eef2;
+  --secondary-foreground: #2e262b;
+  --muted: #f2e8eb;
+  --muted-foreground: #74646b;
+  --accent: #fff3d6;
+  --accent-foreground: #2e262b;
 
-  --fixed: #eae2d5;
-  --fixed-foreground: #584e43;
+  /* Soft Hachiware sky-mist for fixed blocks (distinct from pink auto tasks) */
+  --fixed: #edf3f8;
+  --fixed-foreground: #4c5968;
 
-  --destructive: #c94c3d;
-  --border: rgb(44 36 29 / 0.1);
-  --input: rgb(44 36 29 / 0.14);
-  --ring: #d9822b;
+  /* Soft sky-blue accent for break mode & sparkles */
+  --blush: #72b4e0;
+
+  --destructive: #d95367;
+  --border: rgb(46 38 43 / 0.09);
+  --input: rgb(46 38 43 / 0.14);
+  --ring: #e89ab2;
 }
 
 @layer base {
@@ -73,6 +78,12 @@
   }
   body {
     @apply bg-background text-foreground font-sans;
+    background-image:
+      radial-gradient(circle at 12% 10%, rgb(252 212 224 / 0.38), transparent 38%),
+      radial-gradient(circle at 88% 14%, rgb(255 241 198 / 0.42), transparent 36%),
+      radial-gradient(circle at 80% 88%, rgb(179 221 247 / 0.28), transparent 42%),
+      radial-gradient(circle at 15% 84%, rgb(252 212 224 / 0.24), transparent 38%);
+    background-attachment: fixed;
   }
   select {
     color-scheme: light;
