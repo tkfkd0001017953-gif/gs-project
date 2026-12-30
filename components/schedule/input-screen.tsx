@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type KeyboardEvent } from 'react'
-import { Check, ChevronDown, Moon, Plus, Trash2, Wand2, X } from 'lucide-react'
+import { Check, ChevronDown, MessageSquareHeart, Moon, Plus, Trash2, Wand2, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
   DAY_END_PRESETS,
@@ -32,6 +32,7 @@ import {
 import { ScreenFooter, ScreenHeader } from './screen-layout'
 import { ChiikawaMascot } from './chiikawa-mascot'
 import { MiniCalendar } from './mini-calendar'
+import { GuestbookModal } from './guestbook-modal'
 
 const FIELD =
   'h-11 rounded-xl bg-secondary px-3 text-sm text-foreground placeholder:text-muted-foreground ring-1 ring-input outline-none transition focus:ring-2 focus:ring-ring'
@@ -77,6 +78,7 @@ export function InputScreen({
   onToast,
 }: Props) {
   const [confirmClear, setConfirmClear] = useState(false)
+  const [guestbookOpen, setGuestbookOpen] = useState(false)
   const hasAnyItem = fixedEvents.length > 0 || tasks.length > 0
 
   const fillSample = () => {
@@ -131,6 +133,14 @@ export function InputScreen({
                   전체 지우기
                 </button>
               ))}
+            <button
+              type="button"
+              onClick={() => setGuestbookOpen(true)}
+              className="inline-flex h-8 items-center gap-1 rounded-full bg-accent px-2.5 text-xs font-semibold text-foreground ring-1 ring-border transition hover:brightness-95"
+            >
+              <MessageSquareHeart className="size-3.5 text-primary" aria-hidden="true" />
+              방명록
+            </button>
             <span
               key={savedPulse}
               className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground animate-in fade-in duration-500"
@@ -209,6 +219,8 @@ export function InputScreen({
           </button>
         </div>
       </ScreenFooter>
+
+      {guestbookOpen && <GuestbookModal onClose={() => setGuestbookOpen(false)} onToast={onToast} />}
     </>
   )
 }
