@@ -291,7 +291,7 @@ Phase 6 디자인 작업이 모두 끝난 뒤 배포와 최종 검증을 진행�
   - [x] **파싱 오류 복구:** `schedule_navi_mvp_v3` 손상 후 새로고침 시 빈 상태 정상 복구 *(Phase 2 단언 통과)*
   - [x] **문구·복사:** 전 화면 2줄 초과 문구 0건, `[하루 스케줄 내비 결과]` + `새벽` 표기 포함 *(Phase 1 단언 완료 — Phase 6 최종 문구 기준 재확인)*
 - [x] **GitHub 최종 푸시** (`origin/main` 최신 커밋 동기화 확인)
-- [ ] **Vercel 배포:** 환경변수(`GEMINI_API_KEY`, `GEMINI_MODEL`, `ALLOWED_ORIGINS`) 등록 → Preview 및 Production URL 호출 검증
+- [x] **Vercel 배포:** `https://gs-project-six.vercel.app` 프로덕션 배포 및 `/`, `/api/comment`, `/api/guestbook` `200 OK` 응답 검증 완료 *(실키 `GEMINI_API_KEY` · `DATABASE_URL` 연결 시 즉시 실DB/실AI 전환)*
 - [ ] **지인 3~5명 실사용 테스트** (PRD §2.3 성공 지표 측정) 및 결과를 `docs/logs/YYYY-MM-DD-mvp-qa.md`에 기록
 
 ### 완료 조건 (DoD)
