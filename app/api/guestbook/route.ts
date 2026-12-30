@@ -1,3 +1,5 @@
+import { neon, type NeonQueryFunction } from '@neondatabase/serverless'
+
 const MAX_NICKNAME_LEN = 15
 const MAX_MESSAGE_LEN = 200
 const MAX_ENTRIES = 30
@@ -12,6 +14,7 @@ export interface GuestbookEntry {
 
 interface GlobalWithGuestbook {
   __guestbookFallback?: GuestbookEntry[]
+  __guestbookTableReady?: boolean
 }
 
 function getMemoryStore(): GuestbookEntry[] {
@@ -29,11 +32,28 @@ function getMemoryStore(): GuestbookEntry[] {
   return g.__guestbookFallback
 }
 
-function getSupabaseConfig() {
-  const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, '')
-  const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY)?.trim()
-  if (!url || !key) return null
-  return { url, key }
+function getDatabaseUrl(): string | null {
+  const url = (process.env.DATABASE_URL || process.env.POSTGRES_URL)?.trim()
+  return url || null
+}
+
+async function ensureGuestbookTable(sql: NeonQueryFunction<false, false>) {
+  const g = globalThis as unknown as GlobalWithGuestbook
+  if (g.__guestbookTableReady) return
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS guestbook (
+      id BIGSERIAL PRIMARY KEY,
+      nickname VARCHAR(15) NOT NULL DEFAULT '익명의 모몽가',
+      message VARCHAR(200) NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `
+  await sql`
+    CREATE INDEX IF NOT EXISTS guestbook_created_at_idx
+      ON guestbook (created_at DESC)
+  `
+  g.__guestbookTableReady = true
 }
 
 function sanitizeText(raw: unknown, maxLen: number): string {
@@ -42,8 +62,8 @@ function sanitizeText(raw: unknown, maxLen: number): string {
 }
 
 export async function GET() {
-  const sb = getSupabaseConfig()
-  if (!sb) {
+  const dbUrl = getDatabaseUrl()
+  if (!dbUrl) {
     return Response.json({
       entries: getMemoryStore().slice(0, MAX_ENTRIES),
       storage: 'memory',
@@ -51,38 +71,30 @@ export async function GET() {
   }
 
   try {
-    const res = await fetch(
-      `${sb.url}/rest/v1/guestbook?select=id,nickname,message,created_at&order=created_at.desc&limit=${MAX_ENTRIES}`,
-      {
-        headers: {
-          apikey: sb.key,
-          Authorization: `Bearer ${sb.key}`,
-        },
-        cache: 'no-store',
-      },
-    )
-
-    if (!res.ok) {
-      return Response.json({ error: 'Failed to load guestbook' }, { status: 502 })
-    }
-
-    const rows = (await res.json()) as {
+    const sql = neon(dbUrl)
+    await ensureGuestbookTable(sql)
+    const rows = (await sql`
+      SELECT id, nickname, message, created_at
+      FROM guestbook
+      ORDER BY created_at DESC
+      LIMIT ${MAX_ENTRIES}
+    `) as {
       id: string | number
       nickname: string
       message: string
-      created_at: string
+      created_at: string | Date
     }[]
 
     const entries: GuestbookEntry[] = rows.map((r) => ({
       id: String(r.id),
       nickname: r.nickname || DEFAULT_NICKNAME,
       message: r.message,
-      createdAt: r.created_at,
+      createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
     }))
 
-    return Response.json({ entries, storage: 'supabase' })
+    return Response.json({ entries, storage: 'neon' })
   } catch {
-    return Response.json({ error: 'Guestbook service unavailable' }, { status: 502 })
+    return Response.json({ error: '방명록을 못 불러왔다!' }, { status: 502 })
   }
 }
 
@@ -100,9 +112,9 @@ export async function POST(request: Request) {
   }
 
   const nickname = sanitizeText(body.nickname, MAX_NICKNAME_LEN) || DEFAULT_NICKNAME
-  const sb = getSupabaseConfig()
+  const dbUrl = getDatabaseUrl()
 
-  if (!sb) {
+  if (!dbUrl) {
     const entry: GuestbookEntry = {
       id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       nickname,
@@ -116,30 +128,22 @@ export async function POST(request: Request) {
   }
 
   try {
-    const res = await fetch(`${sb.url}/rest/v1/guestbook`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Prefer: 'return=representation',
-        apikey: sb.key,
-        Authorization: `Bearer ${sb.key}`,
-      },
-      body: JSON.stringify({ nickname, message }),
-    })
-
-    if (!res.ok) {
-      return Response.json({ error: '저장에 실패했다! 잠시 후 다시 해봐!' }, { status: 502 })
-    }
-
-    const rows = (await res.json()) as {
+    const sql = neon(dbUrl)
+    await ensureGuestbookTable(sql)
+    const rows = (await sql`
+      INSERT INTO guestbook (nickname, message)
+      VALUES (${nickname}, ${message})
+      RETURNING id, nickname, message, created_at
+    `) as {
       id: string | number
       nickname: string
       message: string
-      created_at: string
+      created_at: string | Date
     }[]
+
     const created = rows[0]
     if (!created) {
-      return Response.json({ error: 'Empty response from DB' }, { status: 502 })
+      return Response.json({ error: 'Empty response from Neon DB' }, { status: 502 })
     }
 
     return Response.json(
@@ -148,13 +152,13 @@ export async function POST(request: Request) {
           id: String(created.id),
           nickname: created.nickname || DEFAULT_NICKNAME,
           message: created.message,
-          createdAt: created.created_at,
+          createdAt: created.created_at instanceof Date ? created.created_at.toISOString() : String(created.created_at),
         },
-        storage: 'supabase',
+        storage: 'neon',
       },
       { status: 201 },
     )
   } catch {
-    return Response.json({ error: 'Guestbook service unavailable' }, { status: 502 })
+    return Response.json({ error: '저장에 실패했다! 잠시 후 다시 해봐!' }, { status: 502 })
   }
 }

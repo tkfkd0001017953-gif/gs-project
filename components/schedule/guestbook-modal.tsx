@@ -32,7 +32,7 @@ export function GuestbookModal({
   onToast: (message: string) => void
 }) {
   const [entries, setEntries] = useState<GuestbookEntry[]>([])
-  const [storageMode, setStorageMode] = useState<'supabase' | 'memory'>('memory')
+  const [storageMode, setStorageMode] = useState<'neon' | 'memory'>('memory')
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [nickname, setNickname] = useState('')
@@ -44,9 +44,9 @@ export function GuestbookModal({
     try {
       const res = await fetch('/api/guestbook', { cache: 'no-store' })
       if (!res.ok) throw new Error('load failed')
-      const data = (await res.json()) as { entries?: GuestbookEntry[]; storage?: 'supabase' | 'memory' }
+      const data = (await res.json()) as { entries?: GuestbookEntry[]; storage?: 'neon' | 'memory' }
       setEntries(data.entries ?? [])
-      setStorageMode(data.storage === 'supabase' ? 'supabase' : 'memory')
+      setStorageMode(data.storage === 'neon' ? 'neon' : 'memory')
     } catch {
       onToast('방명록을 못 불러왔다!')
     } finally {
@@ -120,9 +120,9 @@ export function GuestbookModal({
                 무기명 방명록
               </h2>
               <p className="text-[11px] text-muted-foreground">
-                {storageMode === 'supabase'
+                {storageMode === 'neon'
                   ? '아무나 한 줄씩 남기고 가라!'
-                  : '미리보기 모드 (Supabase 연결 시 영구 저장)'}
+                  : '미리보기 모드 (Neon DB 연결 시 영구 저장)'}
               </p>
             </div>
           </div>

@@ -12,7 +12,7 @@
 - **스택:** Next.js 16.4.6 (App Router) · React 19 · Tailwind CSS v4 · TypeScript 5.7
 - **완료된 항목 (Phase 0~5):** 연장 분(`06:00~새벽 04:00`) 및 야간 마감 프리셋, 고정 일정 클리핑·겹침 차단, `ScheduleRepository` 추상화(`schedule_navi_mvp_v3`), 확정 샘플(3고정/6할일), `[할일]` 전용 `[시간 바꾸기]`, `[전체 지우기]` 인라인 확인, `[결과 복사]` 선택 모달 폴백, Gemini `/api/comment` + 6단계 방어, 따뜻한 라이트 테마, PC/모바일 반응형
 - **1차 디자인 반영 완료 (`0d8773b`):** 먼작귀 모몽가 이미지(`public/assets/momonga.webp`), S3 뽀모도로 타이머(`pomodoro-timer.tsx`), 모몽가 반말 톤(UI 전체 + AI 프롬프트)
-- **현재 단계:** **Phase 6 (추가 디자인 개편 · 폴리시)** 진행 후 → **Phase 7 (통합 QA · Vercel 배포 · 마무리)** 순으로 진행
+- **현재 단계:** **Phase 6 완료 (`4bad9b5`)** · **방명록 UI/메모리 API 반영 (`891e271`)** → **Phase 8 (Neon DB 연동)** 진행 후 **Phase 7 (Vercel 배포 · 최종 QA)** 마무리
 
 ### 페이즈 의존성 흐름
 
@@ -26,7 +26,8 @@ flowchart LR
     P1 --> P5["Phase 5\nGemini API 연동\n(6단계 방어)"]
     P4 --> P5
     P5 --> P6["Phase 6\n추가 디자인 개편\n& 브랜딩 폴리시"]
-    P6 --> P7["Phase 7\n통합 QA & Vercel 배포\n(마무리)"]
+    P6 --> P8["Phase 8\n무기명 방명록\nNeon DB 연동"]
+    P8 --> P7["Phase 7\n통합 QA & Vercel 배포\n(마무리)"]
 ```
 
 | 페이즈 | 핵심 목표 | 주요 산출물 | 상태 |
@@ -37,7 +38,8 @@ flowchart LR
 | **Phase 3** | S1 입력 화면 고도화 (라이트 테마·프리셋·빠른 칩) | `input-screen.tsx`, `globals.css` | 완료 |
 | **Phase 4** | S2/S3 정합성 완성 (전용 수정·쿨다운·복사 모달·250ms 잠금) | `result-screen.tsx`, `time-sheet.tsx`, `focus-screen.tsx` | 완료 |
 | **Phase 5** | Gemini `/api/comment` 및 6단계 무료 한도 방어 | `app/api/comment/route.ts`, `lib/ai-comment.ts` | 완료 |
-| **Phase 6** | **추가 디자인 개편 & 모몽가 브랜딩 폴리시 (배포 전 선행)** | `public/assets/*`, UI/스타일 개편, 문서 정합성 | **진행 예정** |
+| **Phase 6** | 추가 디자인 개편 & 모몽가 브랜딩 폴리시 | `public/assets/chiikawa/*`, `chiikawa-mascot.tsx`, `design-improvement-plan.md` | **완료** (`4bad9b5`) |
+| **Phase 8** | **무기명 방명록 Neon DB 연동 (Vercel Native)** | `@neondatabase/serverless`, `/api/guestbook`, `neon-guestbook.sql` | **진행 예정** |
 | **Phase 7** | PRD §9 전수 QA, Vercel 배포, 지인 테스트 (마무리) | 빌드 검증, 배포 URL, `docs/logs/*` QA 로그 | 대기 중 |
 
 ---
@@ -297,6 +299,39 @@ Phase 6 디자인 작업이 모두 끝난 뒤 배포와 최종 검증을 진행�
 - Production 배포 링크에서 시크릿 모드 포함 전체 S1→S2→S3→엔딩 플로우 정상 동작
 
 **권장 커밋:** `chore(release): pass MVP v0.3 QA checklist and document test results`
+
+---
+
+## Phase 8. 무기명 방명록 Neon DB 연동 (Vercel Marketplace · 선행/병행)
+
+Vercel에서 바로 연결할 수 있는 **Neon (Serverless Postgres)**을 이용해 누구나 로그인 없이 방명록을 남길 수 있도록 백엔드 저장소를 전환합니다.
+
+### 수정/생성 대상
+- `package.json` — `@neondatabase/serverless` 패키지 추가
+- [app/api/guestbook/route.ts](../app/api/guestbook/route.ts) — Supabase REST → **Neon `DATABASE_URL` / `POSTGRES_URL`** 연동 (미설정 시 메모리 폴백 유지)
+- [components/schedule/guestbook-modal.tsx](../components/schedule/guestbook-modal.tsx) — 안내 문구(`Neon DB 연결 시 영구 저장`) 갱신
+- `.env.example` — `DATABASE_URL` 템플릿으로 정리
+- `docs/neon-guestbook.sql` (신규, 기존 `supabase-guestbook.sql` 대체)
+
+### 작업 체크리스트
+- [x] **방명록 UI & API 기본 골격 구현 (`891e271`)** — S1 상단 `방명록` 버튼, `GuestbookModal`, 닉네임(15자)/내용(200자) 검증, 메모리 폴백
+- [x] **Neon 드라이버 설치:** `npm install @neondatabase/serverless`
+- [x] **Neon DB 연동 (`app/api/guestbook/route.ts`):**
+  - `process.env.DATABASE_URL || process.env.POSTGRES_URL` 읽기 (Vercel Neon 통합 시 자동 주입되는 키 모두 지원)
+  - 최초 요청 시 `CREATE TABLE IF NOT EXISTS guestbook (...)` 안전 초기화 또는 SQL 스크립트 실행 지원
+  - `GET`: 최신 30건 `SELECT id, nickname, message, created_at FROM guestbook ORDER BY created_at DESC LIMIT 30`
+  - `POST`: 파라미터 바인딩(`sql\`INSERT INTO guestbook ...\``)으로 SQL Injection 원천 차단 후 `201 Created` 반환
+  - 연결 문자열 미설정 시 기존 메모리 폴백 유지
+- [x] **환경변수 & SQL 정리:** `.env.example`에 `DATABASE_URL=` 반영, `docs/neon-guestbook.sql` 작성
+- [x] **검증 & 푸시:** `npx tsc --noEmit && npm run build` (`569ms`), API 단언 테스트, `.next/static/` 시크릿 노출 0건 확인, `git push origin main`
+- [ ] **Vercel Neon 연동 확인:** Vercel 대시보드(`Storage → Create Database → Neon`) 연결 → 자동 주입된 `DATABASE_URL`로 재배포 후 글 작성·새로고침 영구 유지 확인
+
+### 완료 조건 (DoD)
+- `DATABASE_URL` 미설정 상태(로컬)에서는 메모리 폴백으로 정상 동작한다.
+- Vercel에 Neon DB 연결 후 새로고침·다른 브라우저에서 접속해도 방명록 글이 유지된다.
+- 클라이언트 번들에 `DATABASE_URL`이 노출되지 않는다.
+
+**권장 커밋:** `feat(guestbook): connect anonymous guestbook to Vercel Neon Postgres`
 
 ---
 
