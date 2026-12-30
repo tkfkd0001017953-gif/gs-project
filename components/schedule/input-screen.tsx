@@ -72,13 +72,13 @@ export function InputScreen({
     onChangeFixed(SAMPLE_FIXED_V3.map((f) => ({ ...f, id: uid() })))
     onChangeTasks(SAMPLE_TASKS_V3.map((t) => ({ ...t, id: uid() })))
     setConfirmClear(false)
-    onToast('예시 일정을 채웠어요.')
+    onToast('예시 채워놨다! 감사해라!')
   }
 
   const handleConfirmClear = () => {
     onClearAll()
     setConfirmClear(false)
-    onToast('모든 일정을 지웠어요.')
+    onToast('싹 다 지워버렸다!')
   }
 
   return (
@@ -137,16 +137,16 @@ export function InputScreen({
           aria-label="시츄 환영 배너"
           className="flex items-center gap-3.5 rounded-2xl bg-card p-3.5 ring-1 ring-border shadow-xs sm:gap-4 sm:p-4 lg:gap-5 lg:rounded-3xl lg:p-5"
         >
-          <div className="flex size-[88px] shrink-0 items-center justify-center rounded-2xl bg-secondary/70 ring-1 ring-primary/20 sm:size-24 lg:size-[104px]">
-            <ShihTzuMascot mood="sleepy" className="size-full p-0.5" label="졸린 눈으로 노트를 안은 귀여운 시츄" />
+          <div className="flex size-[88px] shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white ring-1 ring-primary/20 sm:size-24 lg:size-[104px]">
+            <ShihTzuMascot mood="wave" className="size-full p-1" label="일정 정리를 도와주는 모몽가" />
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <div className="flex flex-col gap-0.5">
               <p className="text-[15px] font-semibold tracking-tight text-foreground sm:text-base lg:text-lg">
-                내일 시간표와 할 일을 간단히 적어주세요.
+                내일 뭐 할지 어서 적지 못해!
               </p>
               <p className="text-xs leading-relaxed text-muted-foreground text-pretty sm:text-sm">
-                처음이라면 [예시 채우기]로 바로 확인해보세요.
+                귀찮으면 [예시 채우기]라도 당장 눌러!
               </p>
             </div>
             <button
@@ -255,7 +255,7 @@ function NightEndPresetSection({
               )
             })}
           </div>
-          <p className="text-xs text-muted-foreground">자동 배치는 09:00부터 시작해요.</p>
+          <p className="text-xs text-muted-foreground">자동 배치는 09:00부터 시작한다!</p>
         </div>
       )}
     </section>
@@ -277,9 +277,9 @@ function FixedSection({
 
   const add = () => {
     const trimmed = title.trim()
-    if (!trimmed) return onToast('일정명을 적어주세요.')
-    if (endMin <= startMin) return onToast('종료 시간을 시작 시간보다 늦게 골라주세요.')
-    if (hasFixedOverlap(fixedEvents, { startMin, endMin })) return onToast('기존 고정 일정과 시간이 겹쳐요.')
+    if (!trimmed) return onToast('일정명 안 적냐?')
+    if (endMin <= startMin) return onToast('종료 시간을 시작보다 늦게 골라라!')
+    if (hasFixedOverlap(fixedEvents, { startMin, endMin })) return onToast('그 시간엔 이미 일정 있잖아!')
     onChange([...fixedEvents, { id: uid(), startMin, endMin, title: trimmed }].sort((a, b) => a.startMin - b.startMin))
     setTitle('')
     setStartMin(endMin)
@@ -372,9 +372,9 @@ function TaskSection({
 
   const add = () => {
     const minutes = Number(duration)
-    if (!title.trim()) return onToast('할 일 제목을 적어주세요.')
-    if (!Number.isInteger(minutes) || minutes < 5 || minutes > 360) return onToast('소요시간은 5~360분으로 적어주세요.')
-    if (dueDate && dueDate < minDueDate()) return onToast('여유 마감일은 모레 이후로 골라주세요.')
+    if (!title.trim()) return onToast('할 일 제목 내놔!')
+    if (!Number.isInteger(minutes) || minutes < 5 || minutes > 360) return onToast('소요시간은 5~360분으로 적어라!')
+    if (dueDate && dueDate < minDueDate()) return onToast('여유 마감일은 모레 이후로 골라!')
     onChange([
       ...tasks,
       {

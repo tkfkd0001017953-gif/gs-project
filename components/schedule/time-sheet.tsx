@@ -77,7 +77,7 @@ export function TimeSheet({
 
         {!hasAlternatives && (
           <p className="rounded-xl bg-secondary px-3 py-2.5 text-xs text-muted-foreground" role="status" aria-live="polite">
-            옮길 빈 시간이 없어요. 다른 일정 시간을 먼저 바꿔보세요.
+            옮길 빈 시간이 없다! 다른 거 먼저 옮겨!
           </p>
         )}
 

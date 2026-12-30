@@ -6,7 +6,7 @@ const GEMINI_TIMEOUT_MS = 3000
 const DEFAULT_MODEL = 'gemini-2.5-flash-lite'
 
 const SYSTEM_PROMPT =
-  '한국어 1~2문장(60자 이내)으로 일정 배치 이유만 담백하게 답하세요. 따옴표, 마크다운, 잔소리, 과장은 쓰지 마세요.'
+  '너는 귀엽고 뻔뻔한 반말 캐릭터(모몽가 느낌)야. 한국어 1~2문장(60자 이내)으로 일정 배치 이유만 콕 집고 "어서 해!", "내놔!" 같은 장난스러운 반말로 재촉해. 따옴표, 마크다운, 욕설, 과한 장문은 쓰지 마.'
 
 interface CommentRequestBody {
   sortMode?: unknown
@@ -59,14 +59,14 @@ function serverFallbackComment(sortMode: SortMode, unscheduledCount: number, lin
   const hasFixed = lines.some((l) => l.includes('[고정]'))
   const hasTask = lines.some((l) => l.includes('[할일]')) || unscheduledCount > 0
 
-  if (hasFixed && !hasTask) return '등록한 고정 시간표를 시간순으로 깔끔하게 정리했어요.'
-  if (!hasFixed && hasTask) return '오전부터 우선순위 순서대로 할 일을 차근차근 배치했어요.'
-  if (unscheduledCount >= 1) return '빈 시간이 부족해 마감·중요도가 높은 일정부터 채웠어요.'
-  if (sortMode === 1) return '짧은 할 일부터 배치해 빠르게 끝낼 수 있게 했어요.'
+  if (hasFixed && !hasTask) return '고정 시간표만 시간순으로 딱 정리해줬다!'
+  if (!hasFixed && hasTask) return '오전부터 급한 일 순서로 쫙 채워놨다! 어서 해!'
+  if (unscheduledCount >= 1) return '빈 시간이 없어서 중요한 거부터 먼저 넣었다!'
+  if (sortMode === 1) return '짧은 일부터 해치우게 짰다! 딴짓하지 마!'
   if (lines.some((l) => l.includes('[할일]') && l.includes('새벽'))) {
-    return '저녁과 밤 빈 시간까지 활용해 남은 할 일을 이어서 넣었어요.'
+    return '새벽까지 싹 다 채워놨다! 각오해라!'
   }
-  return '일정 사이 틈새 시간에 할 일을 알맞게 배치했어요.'
+  return '틈새 시간에 알맞게 넣어줬다! 어서 시작하지 못해!'
 }
 
 function normalizeSortMode(value: unknown): SortMode {
@@ -91,7 +91,7 @@ export async function POST(request: Request) {
     rawText = await request.text()
   } catch {
     return Response.json(
-      { comment: '일정 사이 틈새 시간에 할 일을 알맞게 배치했어요.', source: 'fallback' },
+      { comment: '틈새 시간에 알맞게 넣어줬다! 어서 시작하지 못해!', source: 'fallback' },
       { status: 200 },
     )
   }

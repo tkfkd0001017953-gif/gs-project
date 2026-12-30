@@ -119,7 +119,7 @@ export function ScheduleApp() {
 
   const generate = () => {
     if (!state.fixedEvents.length && !state.tasks.length) {
-      showToast('일정이나 할 일을 1개 이상 입력해주세요.')
+      showToast('일정이나 할 일을 하나라도 적고 와라!')
       return
     }
     const built = buildSchedule(state.fixedEvents, state.tasks, 0, state.dayEndMin)
@@ -173,7 +173,7 @@ export function ScheduleApp() {
     } else {
       setCommentLoading(false)
     }
-    showToast('새 순서로 다시 짰어요.')
+    showToast('새 순서로 다시 짜줬다!')
   }
 
   const handleChangeSchedule = (schedule: ScheduleItem[]) => {

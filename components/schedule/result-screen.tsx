@@ -89,7 +89,7 @@ export function ResultScreen({
   const displayedComment = fallbackPreview
     ? FALLBACK_COMMENT
     : commentLoading
-      ? '배치 이유를 정리하고 있어요.'
+      ? '어떻게 짰는지 정리하는 중이다! 기다려!'
       : comment
   const showCalmMascot = fallbackPreview || (!commentLoading && isFallback)
 
@@ -103,10 +103,10 @@ export function ResultScreen({
     const text = scheduleToText(schedule, unscheduled)
     const ok = await copyText(text)
     if (ok) {
-      onToast('카톡에 붙여넣을 수 있게 복사했어요.')
+      onToast('카톡에 붙여넣게 복사해놨다!')
     } else {
       setCopyModalText(text)
-      onToast('아래 글을 길게 눌러 복사해주세요.')
+      onToast('아래 글을 길게 눌러서 복사해라!')
     }
   }
 
@@ -119,7 +119,7 @@ export function ResultScreen({
       ),
     )
     setEditing(null)
-    onToast(`${toTimeLabel(startMin)}로 옮겼어요.`)
+    onToast(`${toTimeLabel(startMin)}로 옮겨줬다!`)
   }
 
   return (
@@ -262,11 +262,11 @@ function CommentCard({
         )}
       </div>
       <div className="flex items-start gap-3">
-        <div className="size-9 shrink-0 overflow-hidden rounded-full bg-secondary ring-1 ring-primary/25">
+        <div className="size-10 shrink-0 overflow-hidden rounded-full bg-white ring-1 ring-primary/25">
           <ShihTzuMascot
-            mood={showCalmMascot ? 'calm' : 'happy'}
-            className="size-full"
-            label="코멘트를 전하는 시츄"
+            mood={showCalmMascot ? 'lying' : 'wave'}
+            className="size-full p-0.5"
+            label="코멘트를 전하는 모몽가"
           />
         </div>
         <p key={comment} className="text-[15px] leading-relaxed text-pretty animate-in fade-in duration-300">
@@ -292,12 +292,12 @@ function UnscheduledSection({
       className={cn('flex-col gap-2.5 rounded-2xl bg-card/70 p-4 ring-1 ring-dashed ring-input', className)}
     >
       <div className="flex items-center gap-2.5">
-        <div className="size-9 shrink-0 overflow-hidden rounded-full bg-secondary ring-1 ring-border">
-          <ShihTzuMascot mood="calm" className="size-full" label="차분하게 안내하는 시츄" />
+        <div className="size-10 shrink-0 overflow-hidden rounded-full bg-white ring-1 ring-border">
+          <ShihTzuMascot mood="lying" className="size-full p-0.5" label="엎드려 쉬는 모몽가" />
         </div>
         <div className="flex flex-col gap-0.5">
           <h3 id={id} className="text-sm font-semibold">오늘 못 넣은 일</h3>
-          <p className="text-xs text-muted-foreground">빈 시간이 부족해 내일 일정에 넣지 못했어요.</p>
+          <p className="text-xs text-muted-foreground">빈 시간이 없어서 못 넣었다! 딴 날로 미뤄!</p>
         </div>
       </div>
       <ul className="flex flex-wrap gap-1.5">
@@ -459,7 +459,7 @@ function CopyFallbackModal({ text, onClose }: { text: string; onClose: () => voi
             <X className="size-4" aria-hidden="true" />
           </button>
         </div>
-        <p className="text-xs text-muted-foreground">아래 글을 길게 눌러 복사해주세요.</p>
+        <p className="text-xs text-muted-foreground">아래 글을 길게 눌러서 복사해라!</p>
         <textarea
           ref={areaRef}
           readOnly
