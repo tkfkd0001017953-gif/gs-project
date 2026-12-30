@@ -367,3 +367,19 @@
 |      [하루 스케줄 내비 결과] + 새벽 표기 정확 포함               |
 +------------------------------------------------------------------+
 ```
+
+---
+
+## 6\. 확정 디자인 개편 반영 사항 (Phase 6 · 먼작귀 파스텔 에디션)
+
+> 상세 실행 계획: [design-improvement-plan.md](./design-improvement-plan.md) · HTML 시안: [public/design-preview.html](../public/design-preview.html)
+
+| 항목 | 확정 사양 |
+| :--- | :--- |
+| **컬러 팔레트** | 배경 `#fdf8f9` (딸기우유 화이트 + 핑크/버터크림/스카이블루 그라데이션) · 메인 `#dd7796` · 고정 `#edf3f8` · 버터 `#fff3d6` · 하늘 `#72b4e0` · 잉크 `#2e262b` |
+| **캐릭터 컴포넌트 & 에셋** | `components/schedule/chiikawa-mascot.tsx` (`ChiikawaMascot`) + `public/assets/chiikawa/*.webp` **19종** (`440×440`, 외곽선 봉인 배경 제거 · 몸통 100% 불투명 `alpha=255`) |
+| **상황별 캐릭터 규칙** | S1 입력 / S2 코멘트 / S2 폴백 / S2 미배치 / S3 엔딩: 접속마다 먼작귀 친구들 랜덤 등장 · **S3 포커스 모드: 모몽가 5종 전용** (일정·타이머 상태별 전환) |
+| **보이스 / 톤** | 귀엽고 뻔뻔한 모몽가 반말 톤 (UI 전체 문구 + `/api/comment` Gemini 시스템 프롬프트) |
+| **S1 KST 캘린더** | `components/schedule/mini-calendar.tsx` — 한국 날짜(`Asia/Seoul`) 기준 월간 캘린더, 날짜별 점(고정/할일) 표시 및 독립 일정 저장(`plansByDate`) |
+| **S3 뽀모도로 타이머 & `[이전]`** | `components/schedule/pomodoro-timer.tsx` (원형 카운트다운 링 + 25분/50분/일정 맞춤/5분 휴식) + `[이전]` 되돌리기 버튼 (엔딩 포함) |
+

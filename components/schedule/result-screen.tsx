@@ -19,7 +19,7 @@ import {
 } from '@/lib/schedule'
 import { HeaderButton, ScreenFooter, ScreenHeader } from './screen-layout'
 import { TimeSheet } from './time-sheet'
-import { ShihTzuMascot } from './shih-tzu-mascot'
+import { ChiikawaMascot } from './chiikawa-mascot'
 
 const COOLDOWN_SECONDS = 3
 
@@ -173,7 +173,7 @@ export function ResultScreen({
               type="button"
               onClick={onFocus}
               disabled={schedule.length === 0}
-              className="h-12 flex-1 rounded-2xl bg-primary text-sm font-semibold text-primary-foreground shadow-sm transition hover:brightness-95 active:scale-[0.99] disabled:opacity-40"
+              className="h-12 flex-1 rounded-2xl bg-primary text-sm font-semibold text-primary-foreground shadow-[0_8px_20px_-8px_rgba(221,119,150,0.6)] transition hover:brightness-95 active:scale-[0.99] disabled:opacity-40"
             >
               포커스 시작
             </button>
@@ -200,7 +200,7 @@ export function ResultScreen({
             type="button"
             onClick={onFocus}
             disabled={schedule.length === 0}
-            className="h-14 flex-1 rounded-2xl bg-primary text-base font-semibold text-primary-foreground shadow-sm transition hover:brightness-95 active:scale-[0.99] disabled:opacity-40"
+            className="h-14 flex-1 rounded-2xl bg-primary text-base font-semibold text-primary-foreground shadow-[0_8px_20px_-8px_rgba(221,119,150,0.6)] transition hover:brightness-95 active:scale-[0.99] disabled:opacity-40"
           >
             포커스 시작
           </button>
@@ -266,7 +266,7 @@ function CommentCard({
       </div>
       <div className="flex items-center gap-3">
         <div className="size-16 shrink-0">
-          <ShihTzuMascot
+          <ChiikawaMascot
             mood={showCalmMascot ? 'fallback' : 'comment'}
             className="size-full"
             label={showCalmMascot ? '복슬복슬한 모몽가' : '반갑게 손 흔드는 하치와레'}
@@ -296,7 +296,7 @@ function UnscheduledSection({
     >
       <div className="flex items-center gap-2.5">
         <div className="size-14 shrink-0">
-          <ShihTzuMascot mood="unscheduled" className="size-full" label="땀 흘리며 걱정하는 치이카와" />
+          <ChiikawaMascot mood="unscheduled" className="size-full" label="땀 흘리며 걱정하는 치이카와" />
         </div>
         <div className="flex flex-col gap-0.5">
           <h3 id={id} className="text-sm font-semibold">오늘 못 넣은 일</h3>

@@ -5,7 +5,7 @@ import { CalendarDays, Check, ChevronLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatDuration, formatShortDateLabel, formatTimeRange, type ScheduleItem } from '@/lib/schedule'
 import { HeaderButton, ScreenFooter, ScreenHeader } from './screen-layout'
-import { ShihTzuMascot } from './shih-tzu-mascot'
+import { ChiikawaMascot } from './chiikawa-mascot'
 import { PomodoroTimer, type TimerPhase } from './pomodoro-timer'
 
 interface Props {
@@ -121,7 +121,7 @@ export function FocusScreen({ items, selectedDate, index, onPrev, onComplete, on
                 <p className="text-xs text-muted-foreground">어서 이 일정부터 끝내지 못해!</p>
               </div>
               <div className="flex size-32 shrink-0 items-center justify-center sm:size-40">
-                <ShihTzuMascot
+                <ChiikawaMascot
                   mood={companionMood}
                   seedKey={`${current.id}-${index}-${timerState.phase}-${timerState.running ? 'run' : 'idle'}`}
                   className="size-full"
@@ -173,7 +173,7 @@ export function FocusScreen({ items, selectedDate, index, onPrev, onComplete, on
             <button
               type="button"
               onClick={onRestart}
-              className="h-14 flex-1 rounded-2xl bg-primary text-base font-semibold text-primary-foreground shadow-sm transition hover:brightness-95 lg:flex-none lg:min-w-56 lg:px-10"
+              className="h-14 flex-1 rounded-2xl bg-primary text-base font-semibold text-primary-foreground shadow-[0_8px_20px_-8px_rgba(221,119,150,0.6)] transition hover:brightness-95 lg:flex-none lg:min-w-56 lg:px-10"
             >
               처음으로 돌아가기
             </button>
@@ -193,7 +193,7 @@ export function FocusScreen({ items, selectedDate, index, onPrev, onComplete, on
               type="button"
               onClick={complete}
               disabled={leaving}
-              className="inline-flex h-16 flex-1 items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-semibold text-primary-foreground shadow-sm transition hover:brightness-95 active:scale-[0.99] disabled:opacity-70 lg:flex-none lg:min-w-60 lg:px-12"
+              className="inline-flex h-16 flex-1 items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-semibold text-primary-foreground shadow-[0_8px_20px_-8px_rgba(221,119,150,0.6)] transition hover:brightness-95 active:scale-[0.99] disabled:opacity-70 lg:flex-none lg:min-w-60 lg:px-12"
             >
               <Check className="size-5" aria-hidden="true" />
               완료
@@ -209,7 +209,7 @@ function FinishedState() {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center animate-in fade-in zoom-in-95 duration-700">
       <div className="relative flex size-48 items-center justify-center sm:size-56">
-        <ShihTzuMascot mood="happy" className="size-full" label="완료 축하하는 마법소녀 치이카와" />
+        <ChiikawaMascot mood="happy" className="size-full" label="완료 축하하는 마법소녀 치이카와" />
       </div>
       <div className="flex flex-col gap-1.5">
         <p className="text-xl font-bold text-balance lg:text-2xl">진짜 다 했네? 칭찬은 딱 한 번만 해준다!</p>

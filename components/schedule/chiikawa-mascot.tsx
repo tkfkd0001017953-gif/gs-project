@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
 
-export type ShihTzuMood =
+export type CharacterMood =
   | 'wave'
   | 'sit'
   | 'lying'
@@ -25,7 +25,7 @@ interface SpriteDef {
   badge?: 'zz' | 'sparkle'
 }
 
-const POOLS: Record<ShihTzuMood, SpriteDef[]> = {
+const POOLS: Record<CharacterMood, SpriteDef[]> = {
   input: [
     { src: '/assets/chiikawa/momonga-stars.webp', alt: '별 안경을 쓴 모몽가' },
     { src: '/assets/chiikawa/hachiware-wave.webp', alt: '반갑게 손 흔드는 하치와레' },
@@ -113,12 +113,12 @@ function getVisitSeed() {
 
 interface Props {
   className?: string
-  mood?: ShihTzuMood
+  mood?: CharacterMood
   label?: string
   seedKey?: string | number
 }
 
-export function ShihTzuMascot({ className, mood = 'input', label, seedKey }: Props) {
+export function ChiikawaMascot({ className, mood = 'input', label, seedKey }: Props) {
   const pool = POOLS[mood] ?? POOLS.input
   const [index, setIndex] = useState(0)
 
@@ -138,7 +138,7 @@ export function ShihTzuMascot({ className, mood = 'input', label, seedKey }: Pro
         width={440}
         height={440}
         draggable={false}
-        className="size-full object-contain drop-shadow-[0_4px_10px_rgba(46,38,43,0.12)] transition-transform duration-300"
+        className="size-full object-contain drop-shadow-[0_4px_10px_rgba(46,38,43,0.14)] transition-transform duration-300"
       />
 
       {sprite.badge === 'zz' && (

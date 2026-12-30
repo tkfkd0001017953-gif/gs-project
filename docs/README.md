@@ -8,8 +8,9 @@
 | :--- | :--- | :--- | :--- |
 | [prd.md](./prd.md) | `[PRD] 스케줄 자동 정리 내비게이션 (MVP v0.3 · 최종 확정안)` | `유사랑_202222235_PRD.md` | **최신 기준 문서(Source of Truth)** — 연장 분(새벽 00:00/02:00/04:00 프리셋), `ScheduleRepository` 추상화, Gemini API 6단계 방어, QA 체크리스트, Post-MVP 로드맵 |
 | [mvp-plan.md](./mvp-plan.md) | `[MVP 기획서] 스케줄 자동 정리 내비게이션 (v0.3 · PRD 정합성 반영)` | `유사랑_202222235_기획서.md` | `prd.md` v0.3과 정합성 동기화 완료 — 문제 정의, 성공 지표, In/Out-of-Scope, 3화면 플로우, 예시 데이터, 핵심 규칙, QA 및 로드맵 |
-| [screen-design.md](./screen-design.md) | `[MVP 화면기획서] 스케줄 자동 정리 내비게이션 (v0.3 · ASCII 밈 에디션)` | `유사랑_202222235_화면설계.md` | `prd.md` v0.3과 정합성 동기화 완료 — 3화면 ASCII 와이어프레임, 시츄 마스코트, 야간 마감 프리셋, 확정 샘플 결과, `[하루 스케줄 내비 결과]`, 6단계 방어 아키텍처 |
+| [screen-design.md](./screen-design.md) | `[MVP 화면기획서] 스케줄 자동 정리 내비게이션 (v0.3 · ASCII 밈 에디션)` | `유사랑_202222235_화면설계.md` | `prd.md` v0.3 + Phase 6 확정 디자인(먼작귀 파스텔·모몽가 포커스 전용·뽀모도로·KST 캘린더) 반영 |
 | [development-plan.md](./development-plan.md) | `[개발 계획서] 스케줄 자동 정리 내비게이션 — 페이즈 설계 (MVP v0.3)` | *(신규 작성)* | PRD v0.3 순차 구현용 **Phase 0~7** 단계별 설계 — Phase 6(추가 디자인 개편 · 모몽가 브랜딩) 후 Phase 7(통합 QA · Vercel 배포) 마무리 |
+| [design-improvement-plan.md](./design-improvement-plan.md) | `[디자인 개선 계획서] 스케줄 내비 — 먼작귀 파스텔 디자인 리파인 (Phase 6)` | *(신규 작성)* | 확정 HTML 시안 기반 에셋 정리, `ChiikawaMascot` 리네이밍, 시각 디테일 통일, 문서 역반영 및 검증 체크리스트 |
 
 ## 폴더 · 파일명 규칙
 

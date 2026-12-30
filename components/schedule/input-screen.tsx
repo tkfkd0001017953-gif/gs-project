@@ -30,7 +30,7 @@ import {
   type TaskV3,
 } from '@/lib/schedule'
 import { ScreenFooter, ScreenHeader } from './screen-layout'
-import { ShihTzuMascot } from './shih-tzu-mascot'
+import { ChiikawaMascot } from './chiikawa-mascot'
 import { MiniCalendar } from './mini-calendar'
 
 const FIELD =
@@ -149,7 +149,7 @@ export function InputScreen({
           className="flex items-center gap-3.5 rounded-2xl bg-card p-3.5 ring-1 ring-border shadow-xs sm:gap-4 sm:p-4 lg:gap-5 lg:rounded-3xl lg:p-5"
         >
           <div className="flex size-28 shrink-0 items-center justify-center sm:size-32 lg:size-36">
-            <ShihTzuMascot mood="input" className="size-full" label="별 안경을 쓴 모몽가" />
+            <ChiikawaMascot mood="input" className="size-full" label="별 안경을 쓴 모몽가" />
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <div className="flex flex-col gap-0.5">
@@ -203,7 +203,7 @@ export function InputScreen({
           <button
             type="button"
             onClick={onGenerate}
-            className="h-14 w-full rounded-2xl bg-primary text-base font-semibold text-primary-foreground shadow-sm transition hover:brightness-95 active:scale-[0.99] lg:h-12 lg:w-auto lg:min-w-48 lg:px-8"
+            className="h-14 w-full rounded-2xl bg-primary text-base font-semibold text-primary-foreground shadow-[0_8px_20px_-8px_rgba(221,119,150,0.6)] transition hover:brightness-95 active:scale-[0.99] lg:h-12 lg:w-auto lg:min-w-48 lg:px-8"
           >
             일정 짜기
           </button>

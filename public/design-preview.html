@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>스케줄 내비 — 전체 화면 디자인 시안 (HTML Preview)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fdf8f9;
+      --fg: #2e262b;
+      --card: #ffffff;
+      --primary: #dd7796;
+      --primary-fg: #ffffff;
+      --secondary: #f9eef2;
+      --muted: #f2e8eb;
+      --muted-fg: #74646b;
+      --accent: #fff3d6;
+      --fixed: #edf3f8;
+      --fixed-fg: #4c5968;
+      --blush: #72b4e0;
+      --destructive: #d95367;
+      --border: rgba(46, 38, 43, 0.09);
+      --input: rgba(46, 38, 43, 0.14);
+      --radius: 16px;
+      --font-sans: 'IBM Plex Sans KR', system-ui, -apple-system, sans-serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--fg);
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(252, 212, 224, 0.42), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(255, 241, 198, 0.46), transparent 34%),
+        radial-gradient(circle at 80% 88%, rgba(179, 221, 247, 0.30), transparent 40%),
+        radial-gradient(circle at 14% 86%, rgba(252, 212, 224, 0.28), transparent 36%);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      background: rgba(253, 248, 249, 0.86);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topbar-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .topbar-title h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .pill-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent);
+      border: 1px solid var(--border);
+      color: var(--fg);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .ctrl-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .ctrl-btn:hover { background: var(--secondary); }
+    .ctrl-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .wrap {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 20px 20px 48px;
+    }
+
+    /* Palette strip */
+    .spec-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+    }
+    .swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .swatch {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted-fg);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px 4px 5px;
+    }
+    .swatch-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    .swatch code {
+      font-family: var(--font-mono);
+      color: var(--fg);
+      font-weight: 500;
+    }
+
+    /* Board grid */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+    .board.single {
+      grid-template-columns: minmax(0, 420px);
+      justify-content: center;
+    }
+
+    .frame-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .frame-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted-fg);
+    }
+    .frame-label strong { color: var(--fg); }
+
+    /* Phone-like screen frame */
+    .phone {
+      background: var(--bg);
+      border: 1px solid rgba(46, 38, 43, 0.14);
+      border-radius: 30px;
+      overflow: hidden;
+      box-shadow: 0 22px 48px -24px rgba(46, 38, 43, 0.24), 0 4px 12px rgba(46, 38, 43, 0.05);
+      display: flex;
+      flex-direction: column;
+      min-height: 760px;
+    }
+
+    /* Shared components */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 16px 20px 0;
+    }
+    .step-item { display: flex; flex-direction: column; gap: 6px; }
+    .step-bar { height: 3px; border-radius: 999px; background: var(--muted); }
+    .step-bar.done { background: var(--primary); }
+    .step-text { font-size: 11px; font-weight: 600; color: var(--muted-fg); }
+    .step-text.current { color: var(--fg); }
+
+    .screen-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 16px 20px 12px;
+    }
+    .screen-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .head-actions { display: flex; align-items: center; gap: 6px; }
+    .mini-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--secondary);
+      color: var(--fg);
+      border: 1px solid var(--border);
+    }
+
+    .body-pad {
+      padding: 0 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 1px 2px rgba(46, 38, 43, 0.04);
+    }
+
+    .mascot {
+      display: block;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 10px rgba(46, 38, 43, 0.14));
+      user-select: none;
+    }
+
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .hero-copy { flex: 1; min-width: 0; }
+    .hero-copy p { margin: 0; }
+    .hero-title { font-size: 14.5px; font-weight: 700; line-height: 1.35; }
+    .hero-sub { font-size: 11.5px; color: var(--muted-fg); margin-top: 3px !important; }
+    .sample-btn {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary);
+      background: rgba(221, 119, 150, 0.10);
+      border: 1px solid rgba(221, 119, 150, 0.35);
+      border-radius: 999px;
+      padding: 5px 10px;
+    }
+
+    /* Calendar */
+    .cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .cal-head strong { font-size: 13.5px; }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      text-align: center;
+      font-size: 11px;
+    }
+    .cal-wd { color: var(--muted-fg); font-weight: 600; padding-bottom: 2px; font-size: 10.5px; }
+    .cal-wd.sun { color: rgba(217, 83, 103, 0.85); }
+    .cal-wd.sat { color: var(--blush); }
+    .cal-day {
+      height: 32px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-weight: 500;
+    }
+    .cal-day.today {
+      background: rgba(255, 243, 214, 0.8);
+      border: 1px solid rgba(221, 119, 150, 0.45);
+      font-weight: 700;
+    }
+    .cal-day.selected {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+    }
+    .dots { display: flex; gap: 2px; height: 5px; }
+    .dot { width: 5px; height: 5px; border-radius: 999px; }
+    .dot.f { background: var(--blush); }
+    .dot.t { background: var(--primary); }
+    .cal-day.selected .dot.f { background: #fff; }
+    .cal-day.selected .dot.t { background: var(--accent); }
+
+    .cal-summary {
+      margin-top: 8px;
+      background: var(--secondary);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11px;
+    }
+    .cal-summary-row { display: flex; justify-content: space-between; align-items: center; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 4px; }
+    .chip {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .chip.fixed { background: var(--fixed); color: var(--fixed-fg); }
+    .chip.task { background: rgba(221, 119, 150, 0.12); border-color: rgba(221, 119, 150, 0.28); }
+
+    /* Form rows */
+    .sec-title { font-size: 12.5px; font-weight: 700; margin: 0 0 8px; display: flex; align-items: center; gap: 6px; }
+    .sec-title span { font-family: var(--font-mono); font-size: 11px; color: var(--muted-fg); font-weight: 500; }
+    .fake-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .fake-input {
+      flex: 1;
+      height: 36px;
+      background: var(--secondary);
+      border: 1px solid var(--input);
+      border-radius: 11px;
+      padding: 0 10px;
+      font-size: 12px;
+      color: var(--muted-fg);
+      display: flex;
+      align-items: center;
+    }
+    .fake-add {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 11px;
+      background: var(--fg);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+    }
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      font-size: 12px;
+      margin-top: 5px;
+    }
+    .list-item.fixed { background: var(--fixed); color: var(--fixed-fg); }
+    .list-item.task { background: var(--secondary); color: var(--fg); }
+    .mono { font-family: var(--font-mono); }
+
+    /* Footer buttons */
+    .screen-foot {
+      padding: 12px 18px 20px;
+      display: flex;
+      gap: 8px;
+      background: linear-gradient(to top, var(--bg) 75%, transparent);
+    }
+    .btn-primary {
+      flex: 1;
+      height: 48px;
+      border-radius: 16px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      box-shadow: 0 6px 16px -6px rgba(221, 119, 150, 0.55);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-secondary {
+      height: 48px;
+      padding: 0 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--secondary);
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    /* S2 Timeline */
+    .tl-row { display: flex; gap: 10px; align-items: stretch; }
+    .tl-time {
+      width: 56px;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--muted-fg);
+      padding-top: 10px;
+    }
+    .tl-card {
+      flex: 1;
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .tl-card.fixed { background: var(--fixed); color: var(--fixed-fg); border: 1px solid var(--border); }
+    .tl-card.task { background: rgba(221, 119, 150, 0.11); border: 1px solid rgba(221, 119, 150, 0.34); }
+    .badge {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .badge.fixed { background: rgba(255, 255, 255, 0.72); color: var(--fixed-fg); }
+    .badge.task { background: var(--primary); color: #fff; }
+    .edit-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(221, 119, 150, 0.32);
+      color: var(--fg);
+      white-space: nowrap;
+    }
+    .unscheduled {
+      border: 1px dashed var(--input);
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* S3 Focus & Pomodoro */
+    .prog-bar { height: 6px; border-radius: 999px; background: var(--muted); overflow: hidden; flex: 1; }
+    .prog-fill { height: 100%; width: 38%; background: var(--primary); border-radius: 999px; }
+    .focus-card {
+      background: #fff;
+      border: 1px solid rgba(221, 119, 150, 0.42);
+      border-radius: 24px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 12px 32px -18px rgba(221, 119, 150, 0.45);
+    }
+    .focus-title { font-size: 23px; font-weight: 700; margin: 6px 0; letter-spacing: -0.02em; line-height: 1.25; }
+    .pomo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .ring-box { position: relative; width: 112px; height: 112px; flex-shrink: 0; }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .ending-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+      padding: 20px;
+    }
+
+    /* Clean landscape PDF print layout */
+    @page {
+      size: A3 landscape;
+      margin: 10mm;
+    }
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        background: #fdf8f9 !important;
+        background-image:
+          radial-gradient(circle at 12% 8%, rgba(252, 212, 224, 0.35), transparent 36%),
+          radial-gradient(circle at 88% 12%, rgba(255, 241, 198, 0.38), transparent 34%),
+          radial-gradient(circle at 80% 88%, rgba(179, 221, 247, 0.25), transparent 40%) !important;
+      }
+      .topbar { display: none !important; }
+      .wrap { max-width: none !important; padding: 0 !important; }
+      .spec-strip { margin-bottom: 14px !important; padding: 10px 14px !important; }
+      .board, .board.single {
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 14px !important;
+      }
+      .phone {
+        min-height: 0 !important;
+        border-radius: 22px !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1>스케줄 내비 — 전체 디자인 시안 (HTML Preview)</h1>
+      <span class="pill-tag">먼작귀 파스텔 · v0.3 + 모몽가</span>
+    </div>
+    <div class="controls">
+      <button class="ctrl-btn active" onclick="setLayout('board', this)">4화면 한눈에 보기</button>
+      <button class="ctrl-btn" onclick="setLayout('single', this)">모바일 집중 보기</button>
+      <button class="ctrl-btn" onclick="shuffleCrew()">🎲 캐릭터 랜덤 바꾸기</button>
+      <button class="ctrl-btn" style="background:var(--fg);color:#fff;border-color:var(--fg);" onclick="downloadPdf()">📄 PDF 저장 / 인쇄</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Color Token Strip -->
+    <section class="spec-strip" aria-label="컬러 팔레트 토큰">
+      <div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:3px;">적용된 디자인 시스템 (딸기우유 · 버터크림 · 스카이블루 파스텔)</div>
+        <div style="font-size:11.5px;color:var(--muted-fg);">기준: <code>docs/screen-design.md</code> + <code>docs/prd.md</code> + 모몽가/먼작귀 개편안</div>
+      </div>
+      <div class="swatches">
+        <div class="swatch"><span class="swatch-dot" style="background:#fdf8f9"></span>배경 <code>#fdf8f9</code></div>
+        <div class="swatch"><span class="swatch-dot" style="background:#dd7796"></span>메인 <code>#dd7796</code></div>
+        <div class="swatch"><span class="swatch-dot" style="background:#edf3f8"></span>고정 <code>#edf3f8</code></div>
+        <div class="swatch"><span class="swatch-dot" style="background:#fff3d6"></span>버터 <code>#fff3d6</code></div>
+        <div class="swatch"><span class="swatch-dot" style="background:#72b4e0"></span>하늘 <code>#72b4e0</code></div>
+        <div class="swatch"><span class="swatch-dot" style="background:#2e262b"></span>잉크 <code>#2e262b</code></div>
+      </div>
+    </section>
+
+    <!-- 4 Screens Board -->
+    <section id="board" class="board">
+      <!-- S1: Input Screen -->
+      <div class="frame-col">
+        <div class="frame-label"><strong>S1. 입력 화면</strong><span>캘린더 + 시간표 + 할 일</span></div>
+        <div class="phone">
+          <div class="steps">
+            <div class="step-item"><span class="step-bar done"></span><span class="step-text current">입력</span></div>
+            <div class="step-item"><span class="step-bar"></span><span class="step-text">확인</span></div>
+            <div class="step-item"><span class="step-bar"></span><span class="step-text">포커스</span></div>
+          </div>
+          <div class="screen-head">
+            <h2>스케줄 내비</h2>
+            <div class="head-actions">
+              <span class="mini-pill">전체 지우기</span>
+              <span class="mini-pill">✓ 저장됨</span>
+            </div>
+          </div>
+          <div class="body-pad">
+            <div class="card hero">
+              <img class="mascot" data-slot="s1" src="/assets/chiikawa/momonga-stars.webp" width="96" height="96" alt="S1 마스코트" />
+              <div class="hero-copy">
+                <p class="hero-title">내일 뭐 할지 어서 적지 못해!</p>
+                <p class="hero-sub">귀찮으면 [예시 채우기]라도 당장 눌러!</p>
+                <span class="sample-btn">✦ 예시 채우기</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="cal-head">
+                <strong>📅 2026년 12월</strong>
+                <div style="display:flex;gap:4px;">
+                  <span class="mini-pill" style="height:24px;padding:0 8px;">‹</span>
+                  <span class="mini-pill" style="height:24px;padding:0 8px;">›</span>
+                </div>
+              </div>
+              <div class="cal-grid">
+                <div class="cal-wd sun">일</div><div class="cal-wd">월</div><div class="cal-wd">화</div><div class="cal-wd">수</div><div class="cal-wd">목</div><div class="cal-wd">금</div><div class="cal-wd sat">토</div>
+                <div></div><div></div><div class="cal-day">1</div><div class="cal-day">2</div><div class="cal-day">3</div><div class="cal-day">4</div><div class="cal-day">5</div>
+                <div class="cal-day">27</div><div class="cal-day">28</div>
+                <div class="cal-day">29<span class="dots"><span class="dot f"></span></span></div>
+                <div class="cal-day selected">30<span class="dots"><span class="dot f"></span><span class="dot t"></span></span></div>
+                <div class="cal-day">31<span class="dots"><span class="dot t"></span></span></div>
+                <div></div><div></div>
+              </div>
+              <div class="cal-summary">
+                <div class="cal-summary-row">
+                  <strong>12월 30일 (수) <span class="pill-tag" style="font-size:9.5px;padding:1px 6px;margin-left:3px;">오늘</span></strong>
+                  <span class="mono" style="color:var(--muted-fg);font-size:10.5px;">고정 3 · 할일 6</span>
+                </div>
+                <div class="chip-row">
+                  <span class="chip fixed">전공수업</span>
+                  <span class="chip fixed">팀플 회의</span>
+                  <span class="chip task">과제 PPT</span>
+                  <span class="chip task">기출풀이</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="sec-title">고정 시간표 <span>3</span></div>
+              <div class="fake-row">
+                <div class="fake-input">09:00 ~ 12:00</div>
+                <div class="fake-add">+ 추가</div>
+              </div>
+              <div class="list-item fixed"><span class="mono" style="font-size:11px;">09:00–12:00</span><strong style="flex:1;">전공수업</strong><span>×</span></div>
+              <div class="list-item fixed"><span class="mono" style="font-size:11px;">14:00–16:00</span><strong style="flex:1;">팀플 회의</strong><span>×</span></div>
+            </div>
+
+            <div class="card">
+              <div class="sec-title">할 일 목록 <span>6</span></div>
+              <div class="fake-row">
+                <div class="fake-input">할 일 (예: 과제 PPT)</div>
+                <div class="fake-input" style="flex:0 0 60px;justify-content:center;">90분</div>
+                <div class="fake-add">+ 추가</div>
+              </div>
+              <div class="chip-row">
+                <span class="chip">30분</span>
+                <span class="chip">60분</span>
+                <span class="chip task">90분</span>
+                <span class="chip" style="margin-left:auto;">마감: 새벽 02:00 ▾</span>
+              </div>
+            </div>
+          </div>
+          <div class="screen-foot">
+            <button class="btn-primary">일정 짜기</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- S2: Result Screen -->
+      <div class="frame-col">
+        <div class="frame-label"><strong>S2. 일정 확인</strong><span>타임라인 + AI 코멘트 + 미배치</span></div>
+        <div class="phone">
+          <div class="steps">
+            <div class="step-item"><span class="step-bar done"></span><span class="step-text">입력</span></div>
+            <div class="step-item"><span class="step-bar done"></span><span class="step-text current">확인</span></div>
+            <div class="step-item"><span class="step-bar"></span><span class="step-text">포커스</span></div>
+          </div>
+          <div class="screen-head">
+            <h2>12월 30일 (수) 시간표</h2>
+            <div class="head-actions">
+              <span class="mini-pill">↻ 다시 짜기</span>
+              <span class="mini-pill">⧉ 결과 복사</span>
+            </div>
+          </div>
+          <div class="body-pad">
+            <div class="card">
+              <div style="font-size:11px;font-weight:700;color:var(--primary);margin-bottom:8px;">✦ AI 한 줄 코멘트</div>
+              <div style="display:flex;align-items:center;gap:12px;">
+                <img class="mascot" data-slot="s2" src="/assets/chiikawa/hachiware-wave.webp" width="64" height="64" alt="S2 코멘트" />
+                <p style="margin:0;font-size:13.5px;line-height:1.45;">낮 빈 시간에 급한 과제부터 채우고 새벽까지 싹 다 짜놨다! 어서 해!</p>
+              </div>
+            </div>
+
+            <div class="tl-row">
+              <div class="tl-time">09:00</div>
+              <div class="tl-card fixed">
+                <div><span class="badge fixed">고정</span><div style="font-weight:600;margin-top:3px;font-size:13.5px;">전공수업</div><div class="mono" style="font-size:10.5px;opacity:0.75;">09:00–12:00 · 3시간</div></div>
+              </div>
+            </div>
+            <div class="tl-row">
+              <div class="tl-time">12:00</div>
+              <div class="tl-card task">
+                <div><span class="badge task">할일</span><div style="font-weight:600;margin-top:3px;font-size:13.5px;">과제 PPT 만들기</div><div class="mono" style="font-size:10.5px;opacity:0.75;">12:00–13:30 · 1시간 30분</div></div>
+                <span class="edit-pill">◷ 시간 바꾸기</span>
+              </div>
+            </div>
+            <div class="tl-row">
+              <div class="tl-time">13:30</div>
+              <div class="tl-card task">
+                <div><span class="badge task">할일</span><div style="font-weight:600;margin-top:3px;font-size:13.5px;">영단어 암기</div><div class="mono" style="font-size:10.5px;opacity:0.75;">13:30–14:00 · 30분</div></div>
+                <span class="edit-pill">◷ 시간 바꾸기</span>
+              </div>
+            </div>
+            <div class="tl-row">
+              <div class="tl-time">14:00</div>
+              <div class="tl-card fixed">
+                <div><span class="badge fixed">고정</span><div style="font-weight:600;margin-top:3px;font-size:13.5px;">팀플 회의</div><div class="mono" style="font-size:10.5px;opacity:0.75;">14:00–16:00 · 2시간</div></div>
+              </div>
+            </div>
+            <div class="tl-row">
+              <div class="tl-time">새벽 00:00</div>
+              <div class="tl-card task">
+                <div><span class="badge task">할일</span><div style="font-weight:600;margin-top:3px;font-size:13.5px;">방 청소</div><div class="mono" style="font-size:10.5px;opacity:0.75;">새벽 00:00–01:30 · 1시간 30분</div></div>
+                <span class="edit-pill">◷ 시간 바꾸기</span>
+              </div>
+            </div>
+
+            <div class="unscheduled">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <img class="mascot" data-slot="unscheduled" src="/assets/chiikawa/chiikawa-sweat.webp" width="52" height="52" alt="못 넣은 일" />
+                <div>
+                  <div style="font-size:13px;font-weight:700;">오늘 못 넣은 일</div>
+                  <div style="font-size:11px;color:var(--muted-fg);">빈 시간이 없어서 못 넣었다! 딴 날로 미뤄!</div>
+                </div>
+              </div>
+              <div class="chip-row">
+                <span class="chip">빨래 돌리기 · <span class="mono" style="color:var(--muted-fg)">1시간</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="screen-foot">
+            <button class="btn-secondary">다시 입력</button>
+            <button class="btn-primary">포커스 시작</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- S3: Focus Mode (Momonga only!) -->
+      <div class="frame-col">
+        <div class="frame-label"><strong>S3. 포커스 모드</strong><span>모몽가 전용 + 뽀모도로 + [이전]</span></div>
+        <div class="phone">
+          <div class="steps">
+            <div class="step-item"><span class="step-bar done"></span><span class="step-text">입력</span></div>
+            <div class="step-item"><span class="step-bar done"></span><span class="step-text">확인</span></div>
+            <div class="step-item"><span class="step-bar done"></span><span class="step-text current">포커스</span></div>
+          </div>
+          <div class="screen-head">
+            <h2>포커스 모드 · 12.30</h2>
+            <span class="mini-pill">일정표 보기</span>
+          </div>
+          <div class="body-pad">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="mono" style="font-size:12.5px;"><strong>2</strong> / 8</span>
+              <div class="prog-bar"><div class="prog-fill"></div></div>
+            </div>
+            <div style="font-size:11.5px;color:var(--muted-fg);margin-top:-6px;">딴짓하지 말고 하나씩 해치워라!</div>
+
+            <div class="focus-card">
+              <div style="flex:1;min-width:0;">
+                <span class="badge task">지금 할 일 · 할일</span>
+                <div class="focus-title">과제 PPT 만들기</div>
+                <div class="mono" style="font-size:13px;color:var(--primary);font-weight:600;">12:00 ~ 13:30 <span style="color:var(--muted-fg);font-weight:400;">(1시간 30분)</span></div>
+                <div style="font-size:11.5px;color:var(--muted-fg);margin-top:8px;">어서 이 일정부터 끝내지 못해!</div>
+              </div>
+              <img class="mascot" data-slot="focus" src="/assets/chiikawa/momonga-reading.webp" width="118" height="118" alt="포커스 모몽가" />
+            </div>
+
+            <div class="card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+                <strong style="font-size:12px;">뽀모도로 타이머</strong>
+                <div class="chip-row">
+                  <span class="chip task" style="background:var(--primary);color:#fff;border-color:var(--primary);">25분</span>
+                  <span class="chip">50분</span>
+                  <span class="chip">5분 휴식</span>
+                </div>
+              </div>
+              <div class="pomo-wrap">
+                <div class="ring-box">
+                  <svg viewBox="0 0 120 120" width="112" height="112" style="transform:rotate(-90deg);">
+                    <circle cx="60" cy="60" r="48" fill="none" stroke="var(--muted)" stroke-width="10" />
+                    <circle cx="60" cy="60" r="48" fill="none" stroke="var(--primary)" stroke-width="10" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="90" />
+                  </svg>
+                  <div class="ring-center">
+                    <span class="mono" style="font-size:20px;font-weight:700;">17:42</span>
+                    <span style="font-size:10px;color:var(--muted-fg);">18분 남음</span>
+                  </div>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+                  <div style="font-size:12px;color:var(--muted-fg);line-height:1.4;">집중해라! 내가 지켜보고 있다!</div>
+                  <div style="display:flex;gap:6px;">
+                    <span class="btn-primary" style="height:38px;font-size:12.5px;border-radius:12px;">⏸ 일시정지</span>
+                    <span class="btn-secondary" style="height:38px;padding:0 11px;border-radius:12px;">↺</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="padding:11px 14px;display:flex;align-items:center;gap:10px;">
+              <span style="font-size:11px;color:var(--muted-fg);">다음</span>
+              <span class="mono" style="font-size:11.5px;color:var(--muted-fg);">13:30~14:00</span>
+              <strong style="font-size:13px;">영단어 암기</strong>
+            </div>
+          </div>
+          <div class="screen-foot">
+            <button class="btn-secondary" style="min-width:86px;">‹ 이전</button>
+            <button class="btn-primary">✓ 완료</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- S3 Ending -->
+      <div class="frame-col">
+        <div class="frame-label"><strong>S3-엔딩. 완료 축하</strong><span>마법소녀 치이카와 / 리본 모몽가</span></div>
+        <div class="phone">
+          <div class="steps">
+            <div class="step-item"><span class="step-bar done"></span><span class="step-text">입력</span></div>
+            <div class="step-item"><span class="step-bar done"></span><span class="step-text">확인</span></div>
+            <div class="step-item"><span class="step-bar done"></span><span class="step-text current">포커스</span></div>
+          </div>
+          <div class="screen-head">
+            <h2>포커스 모드 · 12.30</h2>
+            <span class="mini-pill">일정표 보기</span>
+          </div>
+          <div class="body-pad" style="justify-content:center;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="mono" style="font-size:12.5px;"><strong>8</strong> / 8</span>
+              <div class="prog-bar"><div class="prog-fill" style="width:100%;"></div></div>
+            </div>
+            <div class="ending-center">
+              <div style="position:relative;">
+                <img class="mascot" data-slot="ending" src="/assets/chiikawa/chiikawa-fairy.webp" width="192" height="192" alt="완료 축하" />
+                <span style="position:absolute;top:8px;right:8px;font-size:22px;color:var(--primary);">✦</span>
+              </div>
+              <div style="font-size:20px;font-weight:700;line-height:1.35;">진짜 다 했네?<br />칭찬은 딱 한 번만 해준다!</div>
+              <div class="pill-tag" style="background:var(--accent);">완료 상태(done)만 초기화 · 입력 일정 유지</div>
+            </div>
+          </div>
+          <div class="screen-foot">
+            <button class="btn-secondary">‹ 이전</button>
+            <button class="btn-primary">처음으로 돌아가기</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SLOTS = {
+      s1: [
+        '/assets/chiikawa/momonga-stars.webp',
+        '/assets/chiikawa/hachiware-wave.webp',
+        '/assets/chiikawa/momonga-ribbon.webp',
+        '/assets/chiikawa/usagi-jump.webp',
+      ],
+      s2: [
+        '/assets/chiikawa/hachiware-wave.webp',
+        '/assets/chiikawa/hachiware-sit.webp',
+        '/assets/chiikawa/momonga-fluffy.webp',
+        '/assets/chiikawa/usagi-smug.webp',
+      ],
+      unscheduled: [
+        '/assets/chiikawa/chiikawa-sweat.webp',
+        '/assets/chiikawa/hachiware-panic.webp',
+        '/assets/chiikawa/chiikawa-tears.webp',
+      ],
+      focus: [
+        '/assets/chiikawa/momonga-reading.webp',
+        '/assets/chiikawa/momonga-stars.webp',
+        '/assets/chiikawa/momonga-ribbon.webp',
+        '/assets/chiikawa/momonga-fluffy.webp',
+        '/assets/chiikawa/momonga-tail.webp',
+      ],
+      ending: [
+        '/assets/chiikawa/chiikawa-fairy.webp',
+        '/assets/chiikawa/momonga-ribbon.webp',
+        '/assets/chiikawa/chiikawa-tears.webp',
+      ],
+    };
+
+    function shuffleCrew() {
+      Object.entries(SLOTS).forEach(([slot, list]) => {
+        const img = document.querySelector(`img[data-slot="${slot}"]`);
+        if (!img) return;
+        const current = img.getAttribute('src');
+        const candidates = list.filter((src) => src !== current);
+        img.src = candidates[Math.floor(Math.random() * candidates.length)] || list[0];
+      });
+    }
+
+    function setLayout(mode, btn) {
+      const board = document.getElementById('board');
+      board.classList.toggle('single', mode === 'single');
+      document.querySelectorAll('.controls .ctrl-btn').forEach((b) => {
+        if (b.textContent.includes('보기')) b.classList.remove('active');
+      });
+      btn.classList.add('active');
+    }
+
+    function downloadPdf() {
+      window.print();
+    }
+  </script>
+</body>
+</html>
